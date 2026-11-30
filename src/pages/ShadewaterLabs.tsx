@@ -24,7 +24,7 @@ const projectGuides = [
     href: `${buildPath('brinespace')}#${BRINESPACE_DOWNLOAD_HEADING_ID}`,
     title: 'Install BrineSpace',
     summary: 'Windows and macOS setup, file sizes and release notes.',
-    image: { ...brineSpace.image, width: 800, height: 400 },
+    image: brineSpace.image,
   },
   {
     id: 'webp',

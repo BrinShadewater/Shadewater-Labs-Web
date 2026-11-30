@@ -86,6 +86,7 @@
 
 .brine-hero-art,
 .brine-step,
+.brine-gallery-grid figure,
 .brine-notes > section {
   margin: 0;
   border: 1px solid var(--brine-line);
@@ -99,7 +100,8 @@
 }
 
 .brine-hero-art img,
-.brine-step img {
+.brine-step img,
+.brine-gallery-grid img {
   display: block;
   width: 100%;
   height: auto;
@@ -250,6 +252,19 @@
   font-size: 14px;
 }
 
+.brine-gallery { margin-top: clamp(28px, 6vw, 64px); }
+
+.brine-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.brine-gallery-grid figure { overflow: hidden; }
+.brine-gallery-grid figcaption { padding: 14px 16px; }
+.brine-gallery-grid h3 { font-size: 1.1rem; margin-bottom: 0; }
+
 .brine-notes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -272,10 +287,12 @@
   .brine-hero-grid,
   .brine-step,
   .brine-notes { grid-template-columns: minmax(0, 1fr); }
-  .brine-platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brine-platforms,
+  .brine-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brine-platforms > section:last-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 520px) {
-  .brine-platforms { grid-template-columns: minmax(0, 1fr); }
+  .brine-platforms,
+  .brine-gallery-grid { grid-template-columns: minmax(0, 1fr); }
 }

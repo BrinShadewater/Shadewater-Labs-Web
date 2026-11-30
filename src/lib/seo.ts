@@ -202,7 +202,7 @@ export function getSeoConfig(page: string, _noteId = '', _site: SiteKey = 'labs'
         title: `BrineSpace Download & Install Guide for Windows and macOS | ${ORGANIZATION_NAME}`,
         description: brineSpace.installIntro,
         canonical: buildCanonicalUrl('brinespace'),
-        image: `${LABS_ORIGIN}/brinespace-expedition-draft.webp`,
+        image: `${LABS_ORIGIN}/brinespace-050/draft.webp`,
         imageAlt: 'A BrineSpace station with three room cards ready to draft.',
         imageWidth: 1200,
         imageHeight: 675,

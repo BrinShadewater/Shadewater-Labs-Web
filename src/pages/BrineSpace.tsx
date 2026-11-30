@@ -4,6 +4,13 @@ import { brineSpace } from '@/content/currentProjects';
 import { buildPath, buildProjectHref, PAGE_HEADING_ID, BRINESPACE_DOWNLOAD_HEADING_ID as downloadHeadingId } from '@/lib/routes';
 
 const expeditionHeadingId = 'expedition-heading';
+const screenshotPath = '/brinespace-050';
+
+const gallery = [
+  { id: 'vessari', title: 'Vessari boarding', alt: 'A Vessari boarder inside the station beside BRINE’s core.' },
+  { id: 'recovery-console', title: 'Recovery Console', alt: 'The Windows 0.5.0 title screen with Continue Loop and a lit recovery chamber.' },
+  { id: 'studio', title: 'Room Layout Studio', alt: 'The Studio shows the layout of a crew habitat and a tray of furnishings.' },
+] as const;
 
 const expedition = [
   {
@@ -11,21 +18,21 @@ const expedition = [
     title: 'Draft a room',
     alt: 'Three room cards below a small station built around its central core.',
     caption: 'Every hand gives you a different set of blueprints. Compare the cost and what each room produces, then rotate your choice to match an open doorway. A room you can afford now may be more useful than the one you were waiting for.',
-    detail: 'The hand at the bottom offers a Current Turbine, a Salvage Drone Bay, and Life Support.',
+    detail: 'The hand offers a Mining Drone Bay, a Hydroponics Bay, and a Current Turbine.'
   },
   {
     id: 'station',
     title: 'Keep the station running',
     alt: 'An expanded underwater station with room details open and resource gauges along the top.',
     caption: 'Expansion changes the balance of power, oxygen, water, and food. Recover crew, put drones to work, and look for rooms that support each other. The Desalination Unit, for example, gives you another way to make water if you can supply the power.',
-    detail: 'The inspector on the right shows the Desalination Unit giving 2 Water and taking 2 Power.',
+    detail: 'The Solar Array card and inspector show how the room contributes power.'
   },
   {
     id: 'archive',
     title: 'Archive the expedition',
     alt: 'The Expedition Archived report showing Archived Data rewards and a link to upgrades.',
     caption: 'End an expedition to see what you earned. Archived Data carries forward, so you can unlock blueprints, crew, and companions before you draw your next hand.',
-    detail: 'This report shows 11 Archived Data earned and the Closed Air Loop pattern discovered.',
+    detail: 'The report shows 21 Archived Data earned and the Parts Passage pattern stabilized.'
   },
 ] as const;
 
@@ -66,28 +73,30 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
                 src={brineSpace.image.src}
                 srcSet={brineSpace.image.srcSet}
                 sizes="(max-width: 768px) calc(100vw - 40px), (max-width: 1180px) 52vw, 600px"
-                width={800}
-                height={400}
+                width={brineSpace.image.width}
+                height={brineSpace.image.height}
                 alt={brineSpace.image.alt}
                 fetchPriority="high"
                 decoding="async"
               />
-              <figcaption><span>Station view</span><span>Windows 0.4.0 RC1</span></figcaption>
+              <figcaption><span>Station view</span><span>Windows {brineSpace.windows.version}</span></figcaption>
             </figure>
           </div>
           <section className="brine-download-notes" aria-labelledby={downloadHeadingId}>
             <h2 id={downloadHeadingId} tabIndex={-1}>Before you download</h2>
             <div className="brine-platforms">
               <section aria-labelledby="brine-windows-heading">
-                <h3 id="brine-windows-heading">Windows {brineSpace.previewVersion} <span>2.1 GB</span></h3>
-                <p className="brine-platform-status">Signed preview</p>
+                <h3 id="brine-windows-heading">Windows {brineSpace.windows.version} <span>{brineSpace.windows.downloadSize}</span></h3>
+                <p className="brine-platform-status">Signed 64-bit release</p>
                 <ol>
-                  <li>Download <code>brinespace-windows.zip</code> from itch.io and extract the entire ZIP.</li>
-                  <li>Open <code>BrineSpace.exe</code> from the extracted folder. Keep the included files together.</li>
+                  <li>Install through the itch app, or download <code>brinespace-windows.zip</code> and extract the entire ZIP.</li>
+                  <li>Keep <code>BrineSpace.exe</code> and <code>BrineSpace.pck</code> together. Open the EXE from the extracted folder.</li>
+                  <li>Use <strong>Continue Loop</strong> to resume a checkpoint from Windows 0.4.0 RC1.</li>
                 </ol>
+                <p>The game runs offline and uses about {brineSpace.windows.installSize} after extraction. The ZIP includes <code>Docs/TROUBLESHOOTING.txt</code>.</p>
               </section>
               <section aria-labelledby="brine-mac-heading">
-                <h3 id="brine-mac-heading">macOS {brineSpace.previewVersion} <span>2.5 GB</span></h3>
+                <h3 id="brine-mac-heading">macOS {brineSpace.mac.version} <span>{brineSpace.mac.downloadSize}</span></h3>
                 <p className="brine-platform-status">Signed and notarized preview</p>
                 <ol>
                   <li>Download <code>brinespace-mac-alpha.zip</code> from itch.io and extract it.</li>
@@ -98,20 +107,21 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
               </section>
               <section aria-labelledby="brine-ipad-heading">
                 <h3 id="brine-ipad-heading">iPad</h3>
-                <p className="brine-platform-status">In testing</p>
-                <p>The iPad preview has no public download yet.</p>
+                <p className="brine-platform-status">No public download</p>
+                <p>There’s no announced iPad release date.</p>
               </section>
             </div>
           </section>
           <section className="brine-release-notes" aria-labelledby="brine-release-heading">
-            <h2 id="brine-release-heading">What’s new in 0.4.0 RC1</h2>
+            <h2 id="brine-release-heading">What’s new in Windows {brineSpace.windows.version}</h2>
             <ul>
-              <li><strong>Desalination Unit.</strong> Use power to turn seawater into a new water supply.</li>
-              <li><strong>Redesigned Expedition Report.</strong> Review your rewards and open Upgrades &amp; Unlocks directly from the report.</li>
-              <li><strong>Improved checkpoint recovery.</strong> Continue Loop can load a backup if your main checkpoint is damaged.</li>
+              <li><strong>Vessari encounters.</strong> Power exterior floodlights to repel scouts. Defend the hull, respond to boarding, and contain infestations left after a breach.</li>
+              <li><strong>Recovery Console.</strong> Continue Loop, the Codex, Meta Progression, and Room Layout Studio share the new title screen.</li>
+              <li><strong>Refined crew animation.</strong> The crew has updated movement, work, and reaction animations.</li>
+              <li><strong>Smaller Windows install.</strong> The complete offline install is about 40% smaller than Windows RC1.</li>
             </ul>
-            <a className="brine-text-link" href={`${brineSpace.url}/devlog/1758959/brinespace-040-rc1-windows-and-macos-preview`}>
-              BrineSpace 0.4.0 RC1 for Windows and macOS <span aria-hidden="true">↗</span>
+            <a className="brine-text-link" href={brineSpace.releaseNotes}>
+              Read the Windows {brineSpace.windows.version} release notes on itch.io <span aria-hidden="true">↗</span>
             </a>
           </section>
         </div>
@@ -122,13 +132,13 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
           <p className="brine-kicker">The gameplay loop</p>
           <h2 id={expeditionHeadingId} tabIndex={-1}>How an expedition works</h2>
           <p className="brine-section-intro">You’re BRINE, a damaged AI core on an underwater station. Draft room cards, connect the station one module at a time, and keep the colony alive.</p>
-          <p className="brine-section-intro">These screenshots follow the Windows {brineSpace.previewVersion} preview from your first room choice to the upgrades you take into the next run.</p>
+          <p className="brine-section-intro">These screenshots from Windows {brineSpace.windows.version} show three stages of an expedition, from your first room choice to the report that closes the loop.</p>
           <div className="brine-expedition">
             {expedition.map(({ id, title, alt, caption, detail }, index) => (
               <figure className="brine-step" key={id}>
                 <img
-                  src={`/brinespace-expedition-${id}.webp`}
-                  srcSet={`/brinespace-expedition-${id}-640w.webp 640w, /brinespace-expedition-${id}.webp 1200w`}
+                  src={`${screenshotPath}/${id}.webp`}
+                  srcSet={`${screenshotPath}/${id}-640w.webp 640w, ${screenshotPath}/${id}.webp 1200w`}
                   sizes="auto, (max-width: 768px) calc(100vw - 40px), 65vw"
                   width={1200}
                   height={675}
@@ -143,7 +153,39 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
                   <p className="brine-shot-detail"><strong>Look for</strong> {detail}</p>
                   <a
                     className="brine-text-link brine-shot-link"
-                    href={`/brinespace-expedition-${id}.webp`}
+                    href={`${screenshotPath}/${id}.webp`}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={`Open full screenshot for ${title} in a new tab`}
+                  >
+                    Open full screenshot <span aria-hidden="true">↗</span>
+                  </a>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="brine-gallery" aria-labelledby="brine-gallery-heading">
+          <h2 id="brine-gallery-heading">More from Windows {brineSpace.windows.version}</h2>
+          <div className="brine-gallery-grid">
+            {gallery.map(({ id, title, alt }) => (
+              <figure key={id}>
+                <img
+                  src={`${screenshotPath}/${id}.webp`}
+                  srcSet={`${screenshotPath}/${id}-640w.webp 640w, ${screenshotPath}/${id}.webp 1200w`}
+                  sizes="auto, (max-width: 520px) calc(100vw - 40px), (max-width: 768px) 50vw, 32vw"
+                  width={1200}
+                  height={675}
+                  alt={alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>
+                  <h3>{title}</h3>
+                  <a
+                    className="brine-text-link brine-shot-link"
+                    href={`${screenshotPath}/${id}.webp`}
                     target="_blank"
                     rel="noopener"
                     aria-label={`Open full screenshot for ${title} in a new tab`}
@@ -170,7 +212,7 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
             <p className="brine-kicker">Player feedback</p>
             <h2 id="brinespace-feedback-heading">Help shape the next loop</h2>
             <p>What did you build? Where did you get stuck? What broke?</p>
-            <p>If you hit a bug, include your platform, build version, and what happened just before it.</p>
+            <p>If you hit a bug, include your platform, the version and build ID from Credits / Build, and what happened just before it.</p>
             <div className="brine-feedback-action">
               <a href={`${brineSpace.url}#comments`} style={ad.btnGhost}>
                 Share feedback on itch.io <span aria-hidden="true">↗</span>
