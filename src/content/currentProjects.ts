@@ -1,17 +1,23 @@
-const brineSpacePreview = '0.4.0 RC1';
+const brineSpaceWindows = '0.5.0';
+const brineSpaceMac = '0.4.0 RC1';
+const brineSpaceUrl = 'https://brinshadewater.itch.io/brinespace';
 
 export const brineSpace = {
   id: 'brinespace',
   name: 'BrineSpace',
   summary: 'Draft room cards and keep an underwater colony alive as BRINE, a damaged AI core. Earn Archived Data on expeditions to unlock blueprints, crew, and companions.',
-  previewVersion: brineSpacePreview,
-  installIntro: `Download the free BrineSpace ${brineSpacePreview} preview for Windows and macOS. Find the file sizes and install steps below. The iPad build is in testing.`,
-  detail: `Version ${brineSpacePreview} is available on itch.io for Windows and macOS. Both builds are signed, and the macOS build is notarized. The iPad build is in testing.`,
-  url: 'https://brinshadewater.itch.io/brinespace',
+  windows: { version: brineSpaceWindows, downloadSize: '1.3 GB', installSize: '1.5 GB' },
+  mac: { version: brineSpaceMac, downloadSize: '2.5 GB' },
+  installIntro: `Download the free BrineSpace ${brineSpaceWindows} release for Windows. The macOS ${brineSpaceMac} preview is also available. Find install and save instructions below.`,
+  detail: `The signed Windows ${brineSpaceWindows} release and the signed, notarized macOS ${brineSpaceMac} preview are available on itch.io.`,
+  url: brineSpaceUrl,
+  releaseNotes: `${brineSpaceUrl}/devlog/1818677/brinespace-050-is-out-on-windows`,
   image: {
-    src: '/brinespace-windows-preview.webp',
-    srcSet: '/brinespace-windows-preview-320w.webp 320w, /brinespace-windows-preview-480w.webp 480w, /brinespace-windows-preview-640w.webp 640w, /brinespace-windows-preview.webp 800w',
-    alt: 'Four connected rooms in BrineSpace, viewed from above.',
+    src: '/brinespace-050/overview.webp',
+    srcSet: '/brinespace-050/overview-320w.webp 320w, /brinespace-050/overview-480w.webp 480w, /brinespace-050/overview-640w.webp 640w, /brinespace-050/overview.webp 800w',
+    alt: 'An expanded underwater station viewed from above, with resource and power controls visible.',
+    width: 800,
+    height: 450,
   },
 } as const;
 

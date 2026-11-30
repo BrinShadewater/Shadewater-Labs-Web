@@ -81,7 +81,7 @@ test('prerendered share cards declare the dimensions of the image they use', asy
   for (const [route, image, width, height] of [
     ['', 'shadewater-labs-share-card.jpg', '1200', '630'],
     ['projects/', 'shadewater-labs-share-card.jpg', '1200', '630'],
-    ['projects/brinespace/', 'brinespace-expedition-draft.webp', '1200', '675'],
+    ['projects/brinespace/', 'brinespace-050/draft.webp', '1200', '675'],
     ['projects/futureproof/', 'futureproof-companion-dark.webp', '960', '540'],
     ['about/', 'shadewater-labs-logo.webp', '408', '712'],
   ]) {
