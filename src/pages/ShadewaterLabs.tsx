@@ -146,8 +146,8 @@ function ADProjects({ onNavigate }: { onNavigate: AuroraNavigate }) {
     thumbnailSrcSet: r.thumb ? thumbSrcSet(r.thumb) : undefined,
     thumbnailAlt: r.thumbAlt,
     glyph: r.glyph,
-    statusLabel: 'RELEASED',
-    ctaLabel: 'View project',
+    statusLabel: r.version,
+    ctaLabel: 'Download & try',
     href: buildProjectHref(r.id),
     repoUrl: r.url,
   }));
@@ -291,6 +291,8 @@ function ADProjects({ onNavigate }: { onNavigate: AuroraNavigate }) {
           {[0, 1, 2].map((offset) => {
             const c = getCard(offset);
             const largeImage = offset === 0 ? c.largeImage : undefined;
+            // The side slots are 3:1. Keep labels and sample output in frame.
+            const showFullArt = Boolean(largeImage || c.repoUrl);
             return (
               <article
                 key={'slot-' + offset}
@@ -320,7 +322,7 @@ function ADProjects({ onNavigate }: { onNavigate: AuroraNavigate }) {
                       alt={largeImage?.alt ?? c.thumbnailAlt ?? ''}
                       loading="lazy"
                       decoding="async"
-                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: largeImage ? 'contain' : 'cover', objectPosition: largeImage ? 'center' : c.thumbnailPosition ?? 'top' }}
+                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: showFullArt ? 'contain' : 'cover', objectPosition: showFullArt ? 'center' : c.thumbnailPosition ?? 'top' }}
                     />
                   ) : c.logo ? (
                     <img src={c.logo.src} srcSet={c.logo.srcSet} sizes="14rem" alt="" loading="lazy" decoding="async" style={home.projectLogo} />
@@ -348,7 +350,7 @@ function ADProjects({ onNavigate }: { onNavigate: AuroraNavigate }) {
                         href={c.href}
                         data-project-click={c.clickAction}
                         {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        aria-label={c.repoUrl ? `View project: ${c.name}` : undefined}
+                        aria-label={c.repoUrl ? `${c.ctaLabel} ${c.name}` : undefined}
                         style={{
                           ...home.projectLink,
                           ...(c.projectHref ? home.projectPlayButton : {}),
