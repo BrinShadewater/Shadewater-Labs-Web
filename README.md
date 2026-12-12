@@ -2,15 +2,14 @@
 
 ![Licence](https://img.shields.io/badge/licence-all%20rights%20reserved-lightgrey?style=flat-square) ![Live](https://img.shields.io/badge/live-shadewaterlabs.com-brightgreen?style=flat-square) ![Shadewater Labs](https://img.shields.io/badge/Shadewater%20Labs-%E2%9A%97%EF%B8%8F-6b4fa2?style=flat-square)
 
-Standalone Vite/React site for [shadewaterlabs.com](https://shadewaterlabs.com/).
+[Shadewater Labs](https://shadewaterlabs.com/) is Brin Shadewater's studio for games, open-source tools and experiments that occasionally escape the lab.
 
-## Guides and examples
+## Start with something you can try
 
-- [Install BrineSpace on Windows or macOS](https://shadewaterlabs.com/projects/brinespace#brine-download-heading)
-- [Build responsive WebP images with `srcset` and `sizes`](https://shadewaterlabs.com/projects/webp-example)
-- [Check whether OAI-SearchBot can reach your site](https://shadewaterlabs.com/projects/seo-audit-example#run-this-check)
-
-Shadewater Labs is the public home for Brin Shadewater's AI tooling, managed web properties, and creative-technical projects. The site is intentionally compact: a lab front door, the open-source releases, the managed sites, the toolkit actually used on real work, and an about page.
+- [Send a note by fish](https://shadewaterlabs.com/fishmail). The [Futureproof Festival case study](https://shadewaterlabs.com/projects/futureproof) explains why a scheduling app needed an aquarium.
+- [Install BrineSpace on Windows or macOS](https://shadewaterlabs.com/projects/brinespace#brine-download-heading), then [see how a room fits together](https://shadewaterlabs.com/projects/brinespace/asset-pipeline).
+- [Build responsive WebP images with `srcset` and `sizes`](https://shadewaterlabs.com/projects/webp-example).
+- [Check whether OAI-SearchBot can reach your site](https://shadewaterlabs.com/projects/seo-audit-example#run-this-check).
 
 This repo is both portfolio and operating surface: a small lab bench with clean labels, sharp tools, and a few strange instruments humming in the corner. Every claim on it should be checkable against the repo it points at — no star counts, no download figures, nothing that is stale the day after it ships.
 
@@ -28,8 +27,7 @@ This repo is both portfolio and operating surface: a small lab bench with clean 
 - React 19
 - TypeScript
 - Tailwind CSS
-- Radix primitives
-- Lucide icons
+- Node.js 24 for development and CI
 - Vercel deployment
 
 ## 🚦 Repository Status
@@ -55,36 +53,22 @@ Preview a built site:
 npm run preview
 ```
 
-Lint and test:
+Run the same checks as [CI](.github/workflows/ci.yml).
 
 ```shell
 npm run lint
 npm test
+npx playwright install --only-shell chromium
+npm run test:browser
 ```
 
-`npm test` rebuilds first, because the one test reads `dist/`.
+`npm test` builds the site and runs the Node tests. The browser suite runs separately.
 
-## 🧭 Routes
+## 🧭 Routes and source
 
-- `/` — the landing page
-- `/projects` — open-source releases and the current queue
-- `/websites` — managed web properties
-- `/toolkit` — third-party tools used here
-- `/about`
-
-Anything else is a real 404, not a silent fallback to the homepage.
-
-## 🗺️ Project Map
-
-```text
-src/pages/       ShadewaterLabs (home), Projects, Websites, Toolkit, About, NotFound
-src/components/  Seo, and the aurora chrome shared across pages
-src/content/     openSource.ts, queue.ts, websites.ts, tools.ts — the data every page renders
-src/lib/         routes.ts, seo.ts, brandAssets.ts
-tests/           prerender-shell.test.mjs
-scripts/         Image matte cleanup and a WebP page-polish verifier
-public/          Images, robots, sitemap, and static assets
-```
+- [Projects](https://shadewaterlabs.com/projects) brings together playable demos, case studies, open-source releases and prototypes.
+- [Websites](https://shadewaterlabs.com/websites), [Toolkit](https://shadewaterlabs.com/toolkit), [Research](https://shadewaterlabs.com/research) and [About](https://shadewaterlabs.com/about) cover the rest of the studio.
+- [Route definitions](src/lib/routes.ts) list the site pages and project guides. Look in [src/pages](src/pages) for the views and [src/content](src/content) for the data behind them.
 
 ## 🔦 Key Surfaces
 
@@ -115,10 +99,9 @@ Keep the site crisp, direct, and useful. It should feel like a working lab with 
 ## ✅ Review Checklist
 
 - Run `npm run lint`.
-- Run `npm test` (which builds, then checks the pre-render shell).
+- Run `npm test` and `npm run test:browser`.
 - Review changed pages on desktop and mobile.
 - Keep project descriptions specific: what it is, who it is for, and what proof exists.
-- CI runs lint, build, and test on every pull request and every push to `main`.
 
 ---
 
