@@ -1,21 +1,19 @@
 import CurrentProjects, { PlayableProjects } from '@/components/CurrentProjects';
 import { CaseStudyCard } from '@/components/CaseStudyCard';
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { brineSpaceAssetCase, futureproofCase } from '@/content/currentProjects';
 import { seoAuditExample } from '@/content/seoAuditExample';
-import { openSourceReleases, thumbSrcSet } from '@/content/openSource';
+import { openSourceReleases } from '@/content/openSource';
+import { ToolRelease } from '@/components/ToolRelease';
 import { webpExample } from '@/content/webpExample';
 import { buildPath, buildProjectHref, CASE_STUDIES_SECTION_ID, OPEN_SOURCE_SECTION_ID } from '@/lib/routes';
 import {
   AuroraPage,
-  MONO,
-  TG_DIM,
   TG_MUTED,
   ad,
-  adTone,
   pp,
 } from '@/components/aurora/chrome';
-import type { AdToneKey, AuroraNavigate } from '@/components/aurora/chrome';
+import type { AuroraNavigate } from '@/components/aurora/chrome';
 
 interface ProjectsProps {
   onNavigate: AuroraNavigate;
@@ -23,40 +21,11 @@ interface ProjectsProps {
 
 const jumpLinkStyle = { ...ad.btnGhost, padding: '9px 13px', fontSize: 14 };
 const filters = ['all', ...Array.from(new Set(openSourceReleases.flatMap((release) => release.categories))).sort()];
-const toolTasks = [
-  { label: 'Optimize website images', slug: 'webp-me-daddy-skill' },
-  { label: 'Build and check game assets', slug: 'game-asset-pipeline' },
-  { label: 'Audit a website’s SEO', slug: 'shadewater-seo-skill' },
-];
-
 function applyCategory(url: URL, filter: string) {
   if (filter === 'all') url.searchParams.delete('category');
   else url.searchParams.set('category', filter);
   url.hash = OPEN_SOURCE_SECTION_ID;
   return url;
-}
-
-interface ProjectCard {
-  slug: string;
-  /** Internal route, for products with a page on this site. */
-  page?: string;
-  /** External destination, for open-source releases whose artifact is the repo. */
-  externalUrl?: string;
-  guide?: { label: string; href: string };
-  name: string;
-  stage: string;
-  summary: string;
-  /** Only for projects tracked in projects.ts. A repo has no meaningful percentage. */
-  progress?: number;
-  /** Shown in place of the progress bar. Facts about the release, never counters. */
-  meta?: string[];
-  accent: string;
-  glyph?: string;
-  logo?: { src: string; srcSet?: string };
-  thumbnail?: { src: string; srcSet: string; alt?: string };
-  status: string;
-  tone: AdToneKey;
-  categories: string[];
 }
 
 export default function Projects({ onNavigate }: ProjectsProps) {
@@ -138,24 +107,6 @@ export default function Projects({ onNavigate }: ProjectsProps) {
     </div>
   );
 
-  const cards: ProjectCard[] = [
-    ...openSourceReleases.map((r): ProjectCard => ({
-      slug: r.id,
-      externalUrl: r.url,
-      guide: r.guide,
-      name: r.name,
-      stage: 'OPEN SOURCE',
-      summary: r.summary,
-      meta: [`${r.licence} licence`, r.language, r.repo],
-      accent: r.accent,
-      thumbnail: r.thumb ? { src: `/${r.thumb}.webp`, srcSet: thumbSrcSet(r.thumb), alt: r.thumbAlt } : undefined,
-      glyph: r.glyph,
-      status: 'RELEASED',
-      tone: 'green',
-      categories: r.categories,
-    })),
-  ];
-
   const selectFilter = (filter: string) => {
     if (filter === activeFilter) return;
     const url = applyCategory(new URL(window.location.href), filter);
@@ -165,7 +116,7 @@ export default function Projects({ onNavigate }: ProjectsProps) {
   };
 
   const visibleCards =
-    activeFilter === 'all' ? cards : cards.filter((p) => p.categories.includes(activeFilter));
+    activeFilter === 'all' ? openSourceReleases : openSourceReleases.filter((p) => p.categories.includes(activeFilter));
 
   const resultCount = visibleCards.length;
   const filterLabel = activeFilter === 'seo' ? 'SEO' : activeFilter;
@@ -176,90 +127,6 @@ export default function Projects({ onNavigate }: ProjectsProps) {
     const url = applyCategory(new URL(buildPath('projects'), window.location.origin), activeFilter);
     void copyLink(viewCopyKey, url, trigger);
   };
-
-  const handleCardNav = (page: string) => (e: MouseEvent) => {
-    e.preventDefault();
-    onNavigate(page);
-  };
-
-  /**
-   * Wraps card content in the right anchor: an internal route, an external repo, or
-   * nothing at all. Keeps every clickable card element a real link rather than a
-   * click handler on a div — the cards are navigation.
-   */
-  const linkWrap = (
-    p: ProjectCard,
-    children: ReactNode,
-    extraStyle?: CSSProperties,
-    ariaLabel?: string,
-  ) => {
-    if (p.page) {
-      return (
-        <a
-          href={'/' + p.page}
-          onClick={handleCardNav(p.page)}
-          style={{ textDecoration: 'none', ...extraStyle }}
-          aria-label={ariaLabel}
-        >
-          {children}
-        </a>
-      );
-    }
-    if (p.externalUrl) {
-      return (
-        <a
-          href={p.externalUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ textDecoration: 'none', ...extraStyle }}
-          aria-label={ariaLabel ? ariaLabel + ' on GitHub' : undefined}
-        >
-          {children}
-        </a>
-      );
-    }
-    return children;
-  };
-
-  const artInner = (p: ProjectCard) =>
-    p.thumbnail ? (
-      <img
-        src={p.thumbnail.src}
-        srcSet={p.thumbnail.srcSet}
-        // The 180px-tall cover crop needs a 320px-wide 16:9 source even in narrow slots.
-        sizes="(min-width: 1024px) 320px, (min-width: 640px) max(320px, calc((100vw - 186px) / 2)), max(320px, calc(100vw - 116px))"
-        alt={p.thumbnail.alt ?? ''}
-        loading="lazy"
-        decoding="async"
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }}
-      />
-    ) : p.logo ? (
-      <img
-        src={p.logo.src}
-        srcSet={p.logo.srcSet}
-        sizes="(min-width: 1024px) 13rem, 38vw"
-        alt=""
-        loading="lazy"
-        decoding="async"
-        style={pp.projectLogo}
-      />
-    ) : (
-      <div
-        style={{
-          ...pp.projectGlyph,
-          background:
-            'conic-gradient(from 220deg at 50% 50%, hsl(' +
-            p.accent +
-            '), hsl(' +
-            p.accent +
-            ' / 0.35), hsl(' +
-            p.accent +
-            '))',
-        }}
-      >
-        <span>{p.glyph}</span>
-      </div>
-    );
 
   return (
     <AuroraPage
@@ -293,11 +160,16 @@ export default function Projects({ onNavigate }: ProjectsProps) {
       <section id={OPEN_SOURCE_SECTION_ID} tabIndex={-1} style={pp.section} aria-labelledby="open-source-heading">
         <style>{`
           .pp-projectsGrid { grid-template-columns: minmax(0, 1fr); }
+          .pp-taskLinks { display: flex; flex-wrap: wrap; gap: 8px; }
           .pp-releaseCard:focus-visible, .pp-releaseCard:target {
             outline: 2px solid var(--ocean-accent);
             outline-offset: 3px;
           }
-          [data-prerender-route] .pp-copyProjectLink { display: none; }
+          [data-prerender-route] .pp-copyProjectLink, [data-prerender-route] .pp-toolbar { display: none !important; }
+          @media (max-width: 639px) {
+            .pp-taskLinks { display: grid; grid-template-columns: 1fr 1fr; }
+            .pp-taskLinks a { justify-content: space-between; padding-inline: 9px !important; }
+          }
           @media (min-width: 640px) {
             .pp-projectsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           }
@@ -313,10 +185,10 @@ export default function Projects({ onNavigate }: ProjectsProps) {
           <h3 id="tool-tasks-heading" style={{ color: 'var(--ad-copy)', fontSize: 16, fontWeight: 650, marginBottom: 8 }}>
             Choose a tool by task
           </h3>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {toolTasks.map(({ label, slug }) => (
-              <a key={slug} href={`#${slug}`} style={{ ...jumpLinkStyle, minHeight: 44 }}>
-                {label} <span aria-hidden="true">↓</span>
+          <div className="pp-taskLinks">
+            {openSourceReleases.map(({ id, task }) => (
+              <a key={id} href={`#${id}`} style={jumpLinkStyle}>
+                {task} <span aria-hidden="true">↓</span>
               </a>
             ))}
           </div>
@@ -362,163 +234,23 @@ export default function Projects({ onNavigate }: ProjectsProps) {
         <p className="sr-only" role="status">
           {viewCopied ? 'Link copied.' : shareFeedback && !shareFeedback.manualUrl && !shareFeedback.key.startsWith('view:') && 'Project link copied.'}
         </p>
-        <div id="open-source-results" style={pp.projectsGrid} className="pp-projectsGrid">
-          {visibleCards.map((p) => (
-            <article
-              key={p.slug}
-              id={p.slug}
-              tabIndex={-1}
-              aria-labelledby={`${p.slug}-title`}
-              className="pp-releaseCard"
-              style={pp.projectCard}
-            >
-              <div style={{ ...pp.projectTop, flexWrap: 'wrap' }}>
-                <span style={{ ...pp.projectStage, color: '#c4c9f2', letterSpacing: '0.12em' }}>{p.stage}</span>
-                <span style={{ ...pp.statusPill, gap: 6, letterSpacing: '0.08em', padding: 0, border: 0, background: 'none' }}>
-                  <span style={{ ...pp.statusDot, background: adTone[p.tone] }} />
-                  <span style={{ color: adTone[p.tone] }}>{p.status}</span>
-                </span>
-              </div>
-
-              {linkWrap(
-                p,
-                <div
-                  style={{
-                    ...pp.projectArt,
-                    background: 'var(--ocean-base)',
-                    border: 'var(--ad-card-border)',
-                    ...(p.page || p.externalUrl ? { cursor: 'pointer' } : null),
-                  }}
-                >
-                  {artInner(p)}
-                </div>,
-                { display: 'block' },
-                'Open ' + p.name,
-              )}
-
-              {linkWrap(
-                p,
-                <h3
-                  id={`${p.slug}-title`}
-                  style={{
-                    ...pp.projectName,
-                    ...(p.page || p.externalUrl ? { cursor: 'pointer' } : null),
-                  }}
-                >
-                  {p.name}
-                </h3>,
-              )}
-
-              <p style={pp.projectBlurb}>{p.summary}</p>
-              {(p.guide || p.slug === 'game-asset-pipeline' || p.slug === 'webp-me-daddy-skill' || p.slug === 'shadewater-seo-skill') && (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', marginTop: 10, color: 'var(--ocean-accent)' }}>
-                  {p.guide && (
-                    <a href={p.guide.href} target="_blank" rel="noopener noreferrer" style={{ ...pp.projectLink, marginLeft: 0, gap: 5 }}>
-                      {p.guide.label} <span aria-hidden="true">↗</span>
-                    </a>
-                  )}
-                  {p.slug === 'game-asset-pipeline' && (
-                    <a href={buildPath('brinespace-asset-case')} style={{ ...pp.projectLink, marginLeft: 0, gap: 5 }}>
-                      Read the asset case study <span aria-hidden="true">→</span>
-                    </a>
-                  )}
-                  {p.slug === 'webp-me-daddy-skill' && (
-                    <a href={buildPath('webp-example')} style={{ ...pp.projectLink, marginLeft: 0, gap: 5 }}>
-                      See a real example <span aria-hidden="true">→</span>
-                    </a>
-                  )}
-                  {p.slug === 'shadewater-seo-skill' && (
-                    <a href={buildPath(seoAuditExample.page)} style={{ ...pp.projectLink, marginLeft: 0, gap: 5 }}>
-                      See a sample audit <span aria-hidden="true">→</span>
-                    </a>
-                  )}
-                </div>
-              )}
-
-              {typeof p.progress === 'number' ? (
-                <div style={pp.progressRow}>
-                  <div style={pp.progressTrack}>
-                    <div
-                      style={{
-                        ...pp.progressFill,
-                        width: p.progress + '%',
-                        background:
-                          'linear-gradient(90deg, hsl(' +
-                          p.accent +
-                          '), hsl(' +
-                          p.accent +
-                          ' / 0.7))',
-                        boxShadow: '0 0 16px hsl(' + p.accent + ' / 0.5)',
-                      }}
-                    />
-                  </div>
-                  <span style={pp.progressVal}>{p.progress}%</span>
-                </div>
-              ) : p.meta ? (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 18 }}>
-                  {p.meta.map((m) => (
-                    <span
-                      key={m}
-                      style={{
-                        fontFamily: MONO,
-                        fontSize: 10.5,
-                        letterSpacing: '0.12em',
-                        color: TG_DIM,
-                        padding: '4px 10px',
-                        borderRadius: 999,
-                        background: 'hsl(200 30% 6% / 0.65)',
-                        border: '1px solid hsl(' + p.accent + ' / 0.25)',
-                      }}
-                    >
-                      {m}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-
-              <div style={pp.projectFoot}>
+        <div id="open-source-results" style={{ ...pp.projectsGrid, rowGap: 0 }} className="pp-projectsGrid">
+          {visibleCards.map((tool) => (
+            <ToolRelease
+              key={tool.id}
+              tool={tool}
+              share={<>
                 <button
                   type="button"
                   className="pp-copyProjectLink"
-                  aria-label={`Copy link to ${p.name}`}
-                  onClick={(event) => void copyLink(p.slug, new URL(buildProjectHref(p.slug), window.location.origin), event.currentTarget)}
-                  style={{ color: TG_MUTED, fontSize: 14, cursor: 'pointer', minHeight: 32 }}
+                  aria-label={`Copy link to ${tool.name}`}
+                  onClick={(event) => void copyLink(tool.id, new URL(buildProjectHref(tool.id), window.location.origin), event.currentTarget)}
                 >
-                  Copy link {shareFeedback?.key === p.slug && !shareFeedback.manualUrl && <span aria-hidden="true">✓</span>}
+                  Copy link {shareFeedback?.key === tool.id && !shareFeedback.manualUrl && <span aria-hidden="true">✓</span>}
                 </button>
-                {p.page ? (
-                  <a
-                    href={'/' + p.page}
-                    onClick={handleCardNav(p.page)}
-                    style={{ ...pp.projectLink, color: 'var(--ocean-accent)' }}
-                  >
-                    Open project <span style={{ marginLeft: 4 }}>↗</span>
-                  </a>
-                ) : p.externalUrl ? (
-                  <a
-                    href={p.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ ...pp.projectLink, color: 'var(--ocean-accent)' }}
-                  >
-                    View on GitHub <span style={{ marginLeft: 4 }}>↗</span>
-                  </a>
-                ) : (
-                  <span
-                    style={{
-                      ...pp.projectLink,
-                      color: TG_DIM,
-                      fontFamily: MONO,
-                      fontSize: 11,
-                      letterSpacing: '0.18em',
-                    }}
-                  >
-                    no page yet
-                  </span>
-                )}
-              </div>
-              {shareFeedback?.key === p.slug && shareFeedback.manualUrl && manualCopy(shareFeedback.manualUrl, `${p.slug}-copy-help`, `Project URL for ${p.name}`)}
-            </article>
+                {shareFeedback?.key === tool.id && shareFeedback.manualUrl && manualCopy(shareFeedback.manualUrl, `${tool.id}-copy-help`, `Project URL for ${tool.name}`)}
+              </>}
+            />
           ))}
         </div>
       </section>

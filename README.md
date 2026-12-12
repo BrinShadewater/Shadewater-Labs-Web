@@ -6,6 +6,7 @@
 
 ## Start with something you can try
 
+- [Download an open-source tool](https://shadewaterlabs.com/projects#open-source-tools). Each card links to a versioned ZIP and an offline example you can run without an agent.
 - [Send a note by fish](https://shadewaterlabs.com/fishmail). The [Futureproof Festival case study](https://shadewaterlabs.com/projects/futureproof) explains why a scheduling app needed an aquarium.
 - [Install BrineSpace on Windows or macOS](https://shadewaterlabs.com/projects/brinespace#brine-download-heading), then [see how a room fits together](https://shadewaterlabs.com/projects/brinespace/asset-pipeline).
 - [Build responsive WebP images with `srcset` and `sizes`](https://shadewaterlabs.com/projects/webp-example).
@@ -16,7 +17,7 @@ This repo is both portfolio and operating surface: a small lab bench with clean 
 ## ✨ What This Site Does
 
 - Presents Shadewater Labs as the umbrella for AI tooling, web, and creative-technical work.
-- Lists the **open-source releases** — the skills and kits published under this account — with a filter row driven by the categories in use, plus a queue of what the lab is actually working on right now.
+- Lists the **open-source releases** with category filters, GitHub release notes and offline examples. The homepage and projects page share [one catalogue](src/content/openSource.ts). When a tool ships, verify its named ZIP on GitHub, run the example from a fresh extraction and update the version and expected result together.
 - Lists the **managed websites**: Brin Shadewater, this site, Data Goblin, InkMaster Studio, Strange Harvest and its merch store, and Lost Hills Online. Each card's date is the repo's last push, fetched at build time.
 - Publishes the **toolkit**: third-party tools that survived contact with a deadline, with what each is used *for* and its honest caveat.
 - Keeps robots, sitemap, and a pre-render shell aligned with the public site so the pages read correctly to crawlers that do not execute JavaScript.

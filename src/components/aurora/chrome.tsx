@@ -1,4 +1,3 @@
-import './ocean-theme.css';
 /* eslint-disable react-refresh/only-export-components */
 import { useContext, useMemo, useState, useRef, useEffect, useLayoutEffect, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import {
