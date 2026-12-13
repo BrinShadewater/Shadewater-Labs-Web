@@ -12,15 +12,15 @@
 - [Build responsive WebP images with `srcset` and `sizes`](https://shadewaterlabs.com/projects/webp-example).
 - [Check whether OAI-SearchBot can reach your site](https://shadewaterlabs.com/projects/seo-audit-example#run-this-check).
 
-This repo is both portfolio and operating surface: a small lab bench with clean labels, sharp tools, and a few strange instruments humming in the corner. Every claim on it should be checkable against the repo it points at — no star counts, no download figures, nothing that is stale the day after it ships.
+If a tool claims to do something, you should be able to download it, run the example and see for yourself.
 
 ## ✨ What This Site Does
 
 - Presents Shadewater Labs as the umbrella for AI tooling, web, and creative-technical work.
 - Lists the **open-source releases** with category filters, GitHub release notes and offline examples. The homepage and projects page share [one catalogue](src/content/openSource.ts). When a tool ships, verify its named ZIP on GitHub, run the example from a fresh extraction and update the version and expected result together.
-- Lists the **managed websites**: Brin Shadewater, this site, Data Goblin, InkMaster Studio, Strange Harvest and its merch store, and Lost Hills Online. Each card's date is the repo's last push, fetched at build time.
+- Lists the **managed websites**: Brin Shadewater, this site, Data Goblin, InkMaster Studio, Strange Harvest and its merch store, and Lost Hills Online. At build time, [the refresh script](scripts/refresh-updated.mjs) looks up each repository’s last push. When GitHub is unavailable or a private repo needs credentials, the card keeps its last recorded date.
 - Publishes the **toolkit**: third-party tools that survived contact with a deadline, with what each is used *for* and its honest caveat.
-- Keeps robots, sitemap, and a pre-render shell aligned with the public site so the pages read correctly to crawlers that do not execute JavaScript.
+- Renders the page content into HTML at build time so visitors can read it before JavaScript loads.
 
 ## 🧰 Stack
 
@@ -33,7 +33,7 @@ This repo is both portfolio and operating surface: a small lab bench with clean 
 
 ## 🚦 Repository Status
 
-Active portfolio/lab site. Changes should keep both presentation and proof-of-work quality in mind. An earlier version of this README described product pages for the SEO report, WebP tooling, InkMaster, and a tech-news surface — those routes are gone, and `vercel.json` permanently redirects their old URLs to `/projects`, `/websites`, and `/toolkit`.
+This repository powers [shadewaterlabs.com](https://shadewaterlabs.com/). [Routing rules](vercel.json) redirect retired product pages to their current sections.
 
 ## ⚙️ Local Development
 
@@ -78,11 +78,13 @@ npm run test:browser
 - `src/content/websites.ts` and `src/content/tools.ts` — the managed sites and the toolkit.
 - `src/pages/ShadewaterLabs.tsx` — the primary landing page.
 - `src/lib/seo.ts` and `src/lib/routes.ts` — discoverability and routing.
-- `index.html` — carries the pre-render shell (`.seo-shell`) that non-JS crawlers read.
+- [src/prerender.tsx](src/prerender.tsx) renders the page content for the production build.
 
-## 🛡️ The Pre-render Shell
+## What loads before JavaScript?
 
-`tests/prerender-shell.test.mjs` guards the visible text inside `index.html`. GPTBot, ClaudeBot, and PerplexityBot do not execute JavaScript; Googlebot does. Without the shell the site goes invisible to AI crawlers while Search Console and every visual check stay green. This repo is the one the fix pattern was copied *from* — the test is insurance, not a repair. It asserts against `dist/`, so a build step that strips the markup fails too.
+The [Vite build](vite.config.ts) fills the root in `index.html` with the React content for each route. Open a built page with JavaScript disabled and the catalogue should still be there.
+
+[The homepage test](tests/prerender-shell.test.mjs) reads the built HTML in `dist/`. [The route tests](tests/prerender-content.test.mjs) check the other pages against their source content.
 
 ## 📚 Documentation
 
