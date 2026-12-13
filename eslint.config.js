@@ -23,7 +23,7 @@ export default defineConfig([
     rules: { 'no-unused-vars': ['error', { ignoreRestSiblings: true }] },
   },
   {
-    files: ['scripts/**/*.{js,mjs,cjs}'],
+    files: ['scripts/**/*.{js,mjs,cjs}', 'playwright.config.mjs'],
     extends: [js.configs.recommended],
     languageOptions: {
       ecmaVersion: 2020,

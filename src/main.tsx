@@ -2,8 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './pages/BrineSpace.css'
-// The prerendered catalogue must be readable while route chunks load.
-import './components/aurora/ocean-theme.css'
 import './components/tool-release.css'
 import App from './App.tsx'
 import { pageImports } from './lib/pageImports'
@@ -23,4 +21,20 @@ async function mount() {
   );
 }
 
-void mount().catch(error => console.error('Unable to start Shadewater Labs', error));
+void mount().catch(error => {
+  console.error('Unable to start Shadewater Labs', error);
+  // Leave the server-rendered links and article in place. A full reload also
+  // refreshes the module URLs if a visitor has an older copy of the HTML.
+  const notice = document.createElement('div');
+  notice.className = 'static-notice';
+  notice.setAttribute('role', 'status');
+  notice.textContent = 'Interactive controls couldn’t load.';
+  const retry = document.createElement('button');
+  retry.className = 'reload-page';
+  retry.textContent = 'Reload page';
+  retry.addEventListener('click', () => window.location.reload());
+  notice.append(retry);
+  const header = document.querySelector('[data-prerender-route] .mast');
+  if (header) header.after(notice);
+  else document.getElementById('root')?.prepend(notice);
+});

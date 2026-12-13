@@ -1,0 +1,35 @@
+[
+  {
+    "img": "/brinespace-050/overview.webp",
+    "alt": "An expanded underwater station viewed from above, with resource and power controls visible.",
+    "title": "BrineSpace",
+    "kind": "Game / Desktop download",
+    "copy": "You’re BRINE, a damaged station AI. Draft rooms, connect an underwater colony and keep its crew alive.",
+    "action": "Get on itch.io",
+    "url": "https://brinshadewater.itch.io/brinespace",
+    "more": "/projects/brinespace",
+    "folder": "brinespace"
+  },
+  {
+    "img": "/sea/sample-1.webp",
+    "alt": "Illustrated fish swimming through the FishMail aquarium among kelp and coral.",
+    "title": "FishMail",
+    "kind": "Interactive aquarium",
+    "copy": "Pick a nickname and a fish. Send a note to another swimmer and watch it cross the aquarium.",
+    "action": "Try FishMail",
+    "url": "/fishmail",
+    "more": "/projects/futureproof",
+    "folder": "fishmail"
+  },
+  {
+    "img": "/sea/sample-2.webp",
+    "alt": "The same website screenshot exported as 800-, 480-, and 320-pixel WebP images.",
+    "title": "Webp Me Daddy",
+    "kind": "Open-source tool",
+    "copy": "Turn a screenshot into responsive WebP images. See which file your browser picks for each screen.",
+    "action": "Download & try",
+    "url": "/projects#webp-me-daddy-skill",
+    "more": "/projects/webp-example",
+    "folder": "webp-me-daddy-skill"
+  }
+]

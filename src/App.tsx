@@ -1,3 +1,5 @@
+import { keepProjectOrigin, visit } from './components/sea/projectTrail';
+import { SeaGlass } from './components/sea/SeaGlass';
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import Seo from './components/Seo';
 import type { AuroraNavigate } from './components/aurora/chrome';
@@ -7,21 +9,33 @@ import { recordProjectClick } from './lib/projectClicks';
 import { buildRouteHref, PAGE_HEADING_ID, parseLocation } from './lib/routes';
 import { getSeoConfig } from './lib/seo';
 
-const ShadewaterLabs = lazy(pageImports.labs);
-const Projects = lazy(pageImports.projects);
-const BrineSpace = lazy(pageImports.brinespace);
-const BrineSpaceAssetCase = lazy(pageImports['brinespace-asset-case']);
-const WebpExample = lazy(pageImports['webp-example']);
-const SeoAuditExample = lazy(pageImports['seo-audit-example']);
-const Futureproof = lazy(pageImports.futureproof);
-const Websites = lazy(pageImports.websites);
-const Toolkit = lazy(pageImports.toolkit);
-const Research = lazy(pageImports.research);
-const About = lazy(pageImports.about);
-const NotFound = lazy(pageImports['not-found']);
+type PageModule = { default: ComponentType<{ onNavigate: AuroraNavigate }> };
 
-// Subtle, on-theme fallback that only appears if a chunk genuinely takes a
-// moment to load — avoids flashing a loader on fast navigations.
+// Handle a missing module at the import boundary. Other rendering errors still
+// reach React, and the console and navigation survive a failed page request.
+function lazyPage(load: () => Promise<PageModule>) {
+  return lazy(() => load().catch(error => {
+    console.error('Unable to load page', error);
+    return { default: PageUnavailable };
+  }));
+}
+
+const pages = Object.fromEntries(
+  Object.entries(pageImports).map(([name, load]) => [name, lazyPage(load)] as const),
+);
+
+function PageUnavailable() {
+  return (
+    <section className="page-state">
+      <h1 id={PAGE_HEADING_ID} tabIndex={-1}>This page couldn’t load</h1>
+      <p>Reload to try again, or choose another page from the menu.</p>
+      <button type="button" className="reload-page" onClick={() => window.location.reload()}>
+        Reload page
+      </button>
+    </section>
+  );
+}
+
 function DelayedPageFallback() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -29,21 +43,7 @@ function DelayedPageFallback() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  if (!visible) {
-    return null;
-  }
-
-  return (
-    <div className="mx-auto flex max-w-6xl items-center justify-center px-4 py-24 sm:px-6 lg:px-8">
-      <div className="flex items-center gap-3 rounded-full border border-white/10 bg-[hsl(220_20%_13%/0.72)] px-5 py-3 text-xs uppercase tracking-[0.3em] text-[hsl(186_38%_72%)] shadow-[0_12px_30px_hsl(210_66%_3%/0.24)]">
-        <span
-          aria-hidden="true"
-          className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[hsl(186_40%_60%/0.3)] border-t-[hsl(186_60%_70%)]"
-        />
-        Loading
-      </div>
-    </div>
-  );
+  return visible ? <div className="page-state" role="status">Loading page…</div> : null;
 }
 
 function getRouteState() {
@@ -62,6 +62,7 @@ function RouteHeadingFocus({ page }: { page: string }) {
     previousPage.current = page;
     const hash = window.location.hash;
     const headingFragment = hash === `#${PAGE_HEADING_ID}`;
+    if (page === 'projects' && history.state?.indexSource) return;
     if (!headingFragment && (!pageChanged || hash)) return;
 
     const heading = document.getElementById(PAGE_HEADING_ID);
@@ -80,6 +81,10 @@ function App({ initialPage, InitialPage }: {
   const motion = useMotionPreference();
   const siteKey = 'labs';
   const [{ currentPage, selectedNoteId }, setRouteState] = useState(getRouteState);
+
+  useLayoutEffect(() => {
+    if (currentPage !== 'labs') return keepProjectOrigin();
+  }, [currentPage]);
 
   useEffect(() => {
     const syncFromLocation = () => {
@@ -121,43 +126,19 @@ function App({ initialPage, InitialPage }: {
       currentPage: page,
       selectedNoteId: noteId ?? '',
     });
-    if (`${window.location.pathname}${window.location.search}` !== nextUrl.pathname) {
-      window.history.pushState({}, '', nextUrl.pathname);
+    const entry = visit(currentPage, nextUrl);
+    const target = nextUrl.pathname + nextUrl.search + nextUrl.hash;
+    if (window.location.pathname + window.location.search + window.location.hash !== target) {
+      // Following Room layout from a viewer replaces that temporary entry.
+      if (history.state?.viewer) history.replaceState(entry, '', target);
+      else history.pushState(entry, '', target);
     }
-    window.scrollTo({ top: 0, behavior: motion.paused ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: currentPage !== page || motion.paused ? 'instant' : 'smooth' });
   };
 
   const seo = getSeoConfig(currentPage, selectedNoteId, siteKey);
 
-  const renderPage = () => {
-    if (currentPage === initialPage) return <InitialPage onNavigate={handleNavigate} />;
-    switch (currentPage) {
-      case 'labs':
-        return <ShadewaterLabs onNavigate={handleNavigate} />;
-      case 'projects':
-        return <Projects onNavigate={handleNavigate} />;
-      case 'brinespace':
-        return <BrineSpace onNavigate={handleNavigate} />;
-      case 'brinespace-asset-case':
-        return <BrineSpaceAssetCase onNavigate={handleNavigate} />;
-      case 'webp-example':
-        return <WebpExample onNavigate={handleNavigate} />;
-      case 'seo-audit-example':
-        return <SeoAuditExample onNavigate={handleNavigate} />;
-      case 'futureproof':
-        return <Futureproof onNavigate={handleNavigate} />;
-      case 'websites':
-        return <Websites onNavigate={handleNavigate} />;
-      case 'toolkit':
-        return <Toolkit onNavigate={handleNavigate} />;
-      case 'research':
-        return <Research onNavigate={handleNavigate} />;
-      case 'about':
-        return <About onNavigate={handleNavigate} />;
-      default:
-        return <NotFound onNavigate={handleNavigate} />;
-    }
-  };
+  const Page = currentPage === initialPage ? InitialPage : pages[currentPage] ?? pages['not-found'];
 
   return (
     <div className="relative min-h-screen flex flex-col" data-motion={motion.paused ? 'paused' : 'running'}>
@@ -168,10 +149,12 @@ function App({ initialPage, InitialPage }: {
         onAuxClick={event => recordProjectClick(event, currentPage)}
       >
         <MotionContext.Provider value={motion}>
-          <Suspense fallback={<DelayedPageFallback />}>
-            {renderPage()}
-            <RouteHeadingFocus page={currentPage} />
-          </Suspense>
+          <SeaGlass page={currentPage} onNavigate={handleNavigate}>
+            <Suspense fallback={<DelayedPageFallback />}>
+              <Page onNavigate={handleNavigate} />
+              <RouteHeadingFocus page={currentPage} />
+            </Suspense>
+          </SeaGlass>
         </MotionContext.Provider>
       </main>
     </div>

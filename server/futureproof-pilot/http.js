@@ -96,7 +96,8 @@ export function handler(pilot, options) {
                 send(405, { code: "invalid" });
                 return;
             }
-            if (req.headers.origin !== options.origin)
+            if (req.headers.origin !== options.origin &&
+                (!options.branchOrigin || req.headers.origin !== options.branchOrigin))
                 throw new PilotError("forbidden");
             const data = await body(req);
             const field = (key) => {

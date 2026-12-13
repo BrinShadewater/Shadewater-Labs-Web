@@ -1,23 +1,35 @@
-import { AuroraPage, TG_MUTED, ad, pp, type AuroraNavigate } from '@/components/aurora/chrome';
+import { useEffect } from 'react';
+import { useGallery } from '@/components/sea/viewerHistory';
+import { AuroraPage, type AuroraNavigate } from '@/components/aurora/chrome';
 import { MoreFromLab } from '@/components/CaseStudyCard';
-import { brineSpaceAssetCase, fishMail, futureproofCase, futureproofCompanion } from '@/content/currentProjects';
+import { ShotLink, ShotViewer } from '@/components/sea/ShotViewer';
+import { fishMail, futureproofCase, futureproofCompanion } from '@/content/currentProjects';
+import { FishMailPreview } from './FishMailPreview';
 
-const features = [
+const screens = [
   {
-    project: futureproofCompanion,
-    title: 'Planning a day at the festival',
-    copy: 'Attendees could browse the programme by day, search for sessions, and look up speakers. The My Plan view collected saved sessions into a personal schedule.',
-    caption: 'The dark-mode programme with search, day tabs, and My Plan.',
+    ...futureproofCompanion.image,
+    title: 'Festival programme',
+    focus: { x: .34, y: .51 },
+    caption: 'The 2026 programme with day tabs, search and My Plan.',
   },
   {
-    project: fishMail,
-    title: 'Sending a note through the aquarium',
-    copy: 'Signed-in attendees chose a fish, found another attendee, and sent a private note. The fish carried the note across the aquarium before it appeared in the recipient’s inbox. The Shadewater Labs demo lets visitors join with a nickname and try the same interaction.',
-    caption: 'The aquarium in the public FishMail demo.',
+    ...fishMail.image,
+    title: 'FishMail aquarium',
+    focus: { x: .34, y: .54 },
+    thumbnail: '/fishmail-demo-card-320w.webp',
+    caption: 'A fish carries each note across the aquarium to its recipient.',
   },
-] as const;
+];
 
 export default function Futureproof({ onNavigate }: { onNavigate: AuroraNavigate }) {
+  const [screen, setScreen] = useGallery(screens);
+  useEffect(() => {
+    const hash = location.hash;
+    if (hash === '#futureproof-feature' || hash === '#fishmail-feature' || hash === '#more-from-the-lab') {
+      document.getElementById(hash.slice(1))?.closest('section, .related')?.scrollIntoView();
+    }
+  }, []);
   return (
     <AuroraPage
       theme="ocean"
@@ -27,36 +39,32 @@ export default function Futureproof({ onNavigate }: { onNavigate: AuroraNavigate
       sectionLabel="Futureproof"
       eyebrow="CASE STUDY · VANCOUVER · OCTOBER 28–30, 2026"
       title={futureproofCase.title}
-      lede="A festival companion for planning what to see and a shared aquarium for sending notes to other attendees."
+      lede=""
     >
-      <article style={pp.section}>
-        {features.map(({ project, title, copy, caption }, index) => (
-          <section key={project.id} aria-labelledby={`${project.id}-feature`} style={{ marginBottom: 'var(--ad-section-space)' }}>
-            <h2 id={`${project.id}-feature`} style={pp.sectionTitle}>
-              {title}
-            </h2>
-            <p style={{ ...pp.projectBlurb, maxWidth: '65ch' }}>{copy}</p>
-            <figure style={{ margin: '20px 0 14px' }}>
-              <img
-                src={project.image.src}
-                alt={project.image.alt}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                style={{ ...pp.figureImage, aspectRatio: '16 / 9', objectFit: 'contain' }}
-              />
-              <figcaption style={{ color: TG_MUTED, fontSize: 14, marginTop: 8 }}>{caption}</figcaption>
+      <FishMailPreview />
+      <section className="festival-story" aria-labelledby="futureproof-feature">
+        <div className="festival-intro">
+          <div>
+            <h2 id="futureproof-feature">Planning a day at the festival</h2>
+            <p>At Vancouver’s Futureproof Festival in October 2026, attendees could browse each day’s programme, search for speakers and save sessions to <strong>My Plan</strong>. They could sign in to FishMail to send a private note to someone they wanted to meet.</p>
+          </div>
+          <a className="press" href={futureproofCompanion.link.href}>
+            {futureproofCompanion.link.label} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <div className="festival-screens">
+          {screens.map((shot, index) => (
+            <figure key={shot.src}>
+              <ShotLink shot={shot} open={() => setScreen(index)}>
+                <img src={shot.src} alt={shot.alt} width={960} height={540} loading="lazy" decoding="async" />
+              </ShotLink>
+              <figcaption>{shot.caption}</figcaption>
             </figure>
-            <a
-              href={project.link.href}
-              data-project-click={'clickAction' in project.link ? project.link.clickAction : undefined}
-              style={ad.btnGhost}
-            >
-              {project.link.label} <span aria-hidden="true">{index === 0 ? '↗' : '→'}</span>
-            </a>
-          </section>
-        ))}
-      </article>
-      <MoreFromLab study={brineSpaceAssetCase} />
+          ))}
+        </div>
+      </section>
+      <MoreFromLab page="futureproof" />
+      <ShotViewer collection="Futureproof Festival and FishMail" shots={screens} index={screen} select={setScreen} />
     </AuroraPage>
   );
 }

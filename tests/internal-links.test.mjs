@@ -27,6 +27,8 @@ function readPage(html) {
     }
     if (attributes.has('id')) targets.add(attributes.get('id'));
     if (/^a$/i.test(tag) && attributes.has('name')) targets.add(attributes.get('name'));
+    // Cold visits and browsers without JavaScript use these URLs before React mounts.
+    if (/^img$/i.test(tag) && attributes.has('src')) links.push(attributes.get('src'));
     if (/^(a|area)$/i.test(tag) && attributes.has('href')) links.push(attributes.get('href'));
   }
   return { links, targets };

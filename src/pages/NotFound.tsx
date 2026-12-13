@@ -15,6 +15,7 @@ export default function NotFound({ onNavigate }: NotFoundProps) {
     { page: 'projects', label: 'Projects', blurb: 'Open-source tools, each linking to its repository.' },
     { page: 'websites', label: 'Websites', blurb: 'The web properties built and maintained here.' },
     { page: 'toolkit', label: 'Toolkit', blurb: 'Third-party tools actually used here.' },
+    { page: 'research', label: 'Research', blurb: 'The paper, reading guide and source notes.' },
     { page: 'about', label: 'About', blurb: 'The person behind the lab.' },
   ];
 
@@ -28,7 +29,7 @@ export default function NotFound({ onNavigate }: NotFoundProps) {
       title="This page isn’t here."
       lede="The address didn’t match anything on the site. It may have moved, or it may never have existed — either way, here is everything that does."
     >
-      <section style={pp.section}>
+      <section className="missing-page" style={pp.section}>
         <p style={{ fontFamily: MONO, fontSize: 12, letterSpacing: '0.18em', color: TG_DIM, margin: '0 0 20px' }}>
           requested · {typeof window !== 'undefined' ? window.location.pathname : ''}
         </p>
@@ -55,9 +56,9 @@ export default function NotFound({ onNavigate }: NotFoundProps) {
                 border: 'var(--ad-card-border)',
               }}
             >
-              <span style={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>{r.label}</span>
-              <span style={{ color: 'hsl(45 18% 82%)', fontSize: 14.5, flex: '1 1 240px' }}>{r.blurb}</span>
-              <span style={{ color: 'hsl(186 90% 60%)', fontWeight: 600, fontSize: 14, marginLeft: 'auto' }}>
+              <span style={{ fontSize: 18, fontWeight: 700, color: 'inherit' }}>{r.label}</span>
+              <span style={{ color: 'var(--faint)', fontSize: 14.5, flex: '1 1 240px' }}>{r.blurb}</span>
+              <span style={{ color: 'var(--print)', fontWeight: 600, fontSize: 14, marginLeft: 'auto' }}>
                 Open <span style={{ marginLeft: 4 }}>↗</span>
               </span>
             </a>

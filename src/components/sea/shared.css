@@ -1,0 +1,366 @@
+@import "./details.css";
+.D {line-height:normal;grid-template-columns:minmax(0,1fr)}
+.D :is(button,a,summary){cursor:pointer;touch-action:manipulation}
+.D .deck {min-width:0}
+.D .mast b,.D .spread h1{font-family:Arial,sans-serif;font-weight:700}
+.D .spread p{letter-spacing:-.02em}
+.D .spread small{font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+.D .spread .project-links {
+  display:flex; align-items:center; flex-wrap:wrap; order:3;
+  gap:0 clamp(16px,2vw,30px);
+}
+.D .spread .project-links a {
+  display:inline-flex; align-items:center; gap:6px; min-height:40px;
+  font:700 15px/1.25 Arial,sans-serif; margin:0; order:0;
+  color:var(--print); text-decoration:underline; text-underline-offset:4px;
+}
+.D .project-links a:hover { text-decoration-thickness:2px; }
+.D .allprojects svg { flex:none; }
+.D .wordmark{display:flex;align-items:center;gap:.3em;text-decoration:none}
+/* Increase the tap area of compact header and return links without changing
+   the height of the console or breaking the heading onto another line. */
+.D :is(.wordmark, .brine-back, .backlink) { position: relative; }
+.D :is(.wordmark, .brine-back, .backlink)::after { content: ''; position: absolute; inset: -9px -2px; }
+.D .sheet .fineprint a { display: inline-flex; align-items: center; min-height: 40px; }
+.D .sheet .fineprint { padding-block: 7px 0; row-gap: 0; }
+.D .mast .mastlink{font:12px 'JetBrains Mono';border:1px solid;padding:6px 10px;border-radius:3px;white-space:nowrap}
+.D.night .mast .mastlink{border-color:#8a9aa1}
+.D .mast button:hover,.D .mast .mastlink:hover,.D .key:hover,.D .go:hover,.D .tagC button:hover{text-decoration:underline;text-underline-offset:4px}
+.D .keyicon{display:contents}
+.D .plate span>svg{display:block}
+
+
+.sheet :is(h1,h2,h3){font-weight:bold}
+.sheet .ocean-theme{color:inherit;background:transparent;min-height:0;--ad-heading:currentColor;--ad-gutter:0px;--ad-copy:var(--faint);--ad-content-width:100%;--ocean-base:var(--well)}
+.sheet .ocean-theme .sea-lede{margin-bottom:24px}
+.D .sheet :is(.ad-article,.ad-reading){width:100%;margin:0;padding:0}
+.D .sheet :is(a,button,summary):focus-visible,.D :is(button,a,select):focus-visible{outline:3px solid var(--print);outline-offset:2px}
+.D .plate:focus-visible,.D .shot button:focus-visible{outline-offset:-4px}
+.D .sheet .press{white-space:normal}
+.D ::selection{background:var(--spruce-paper);color:var(--ink)}
+@media(max-width:740px){
+ .D .spread{flex-direction:column}
+ .D .spread p{order:2}
+ .D.home .spread { padding-bottom:4px; }
+ .D.home .spread .project-links { margin-top:3px; justify-content:space-between; }
+ .D.home .spread .project-links a { font-size:14px; min-height:44px; }
+ .D.home .base .speaker { display:block; width:70px; margin-inline:auto; }
+}
+@media(prefers-reduced-motion:reduce){.D *{scroll-behavior:auto}}
+
+/* The same section keys are available everywhere, including the static homepage. */
+.D.home {
+  --mono:'JetBrains Mono', monospace;
+  --grotesk:var(--labs-sans);
+  --edge:#46665e61;
+  --faint:#40524e;
+}
+.D.home.night { --edge:#86ada958; --faint:#c1d2d3 }
+.D.home .mast { flex-wrap:wrap }
+.D.home .mast .wordmark {white-space:nowrap}
+.D .site-guide { display:contents }
+.D .site-guide summary {
+  margin:0;position:relative;
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:7px; padding:7px 11px; border:1px solid var(--mark); border-radius:5px;
+  font:600 13px/1.15 var(--grotesk); color:var(--print); list-style:none;
+  background:var(--accent-wash); white-space:nowrap; min-height:34px;
+}
+.site-guide summary::-webkit-details-marker {display:none}
+.D .site-guide summary:focus-visible {outline:3px solid var(--print);outline-offset:3px}
+.D.home .mast .site-guide summary svg {width:15px;flex:none}
+.D.home .deck .mast .site-guide summary svg path {stroke:currentColor}
+.D .site-guide:not([open]) summary svg path:last-child,
+.D .site-guide[open] summary svg path:first-child {display:none}
+.D .site-guide summary:hover {background:var(--accent-hover)}
+.D .site-guide[open] summary {background:var(--selected);color:var(--selected-text)}
+.site-guide:not([open])::details-content {display:none}
+.site-guide::details-content {order:5;flex:0 0 100%;min-width:0}
+.site-guide .menu-panel {flex:0 0 100%;order:5;min-width:0;width:100%;text-align:left;font:16px/1.45 var(--grotesk)}
+.site-guide .tabsbar {margin:4px 0 0}
+.D .mast .tabsbar svg {width:19px}
+.D.home .deck .mast .tabsbar svg path {stroke:currentColor}
+.site-guide h2 {margin:28px 0 8px; font-weight:700;font-size:clamp(22px,2.2vw,32px);line-height:1.1;letter-spacing:-.05em;color:var(--print)}
+.site-guide .guide-links {display:flex;align-items:center;flex-wrap:wrap;gap:2px 22px;font:14px/1.45 var(--grotesk)}
+.site-guide .guide-links a {padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+.site-guide #current-projects {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:14px}
+.site-guide article {border-top:1px solid var(--edge);padding-block:16px 6px}
+.site-guide h3 {font:700 18px/1.2 var(--grotesk);letter-spacing:-.03em}
+.site-guide article p {margin-top:8px;font:15px/1.5 Arial,sans-serif;color:var(--faint)}
+.site-guide h3 a:hover {text-decoration:underline;text-underline-offset:4px}
+.D.home .base {flex-wrap:wrap;position:relative}
+.D.home .base .more {display:inline-flex}
+.D.home .base a,.D.home .base button {padding-block:6px}
+.D.home .tagC button {position:relative}
+.D.home .dial button:active i {transition:none}
+.D.home .plate {touch-action:pan-y pinch-zoom}
+.D.home .spread h1 {text-wrap:balance}
+.D.home .spread h1.long-name {font-size:clamp(40px,4.55vw,68px)}
+@media(max-width:1120px){
+ .D.home .mast {gap:10px}
+ .D.home .base .choose {display:none}
+}
+@media(max-width:860px) {
+ .D.home .mast b {font-size:24px}
+ .D.home .mast {gap:7px}
+ .D.home .mast .site-guide summary {padding-inline:8px}
+ .D.home .mast select {max-width:135px}
+}
+@media(max-width:740px) {
+ .D.home .mast {display:flex;gap:9px 8px;align-items:center}
+ .D.home .mast b {width:auto;font-size:clamp(18px,5.75vw,26px)}
+ .D.home .mast .site-guide summary {order:0;gap:5px;padding:6px 9px;font-size:13px}
+ .D.home .mast .min {padding:0!important}
+ .D.home .mast .lighting-row {display:flex;gap:8px;align-items:center;justify-content:flex-end}
+ .D.home .mast .lighting-row time {margin:0 auto 0 0}
+ .D.home .mast .site-guide .tabsbar {margin:6px 0 0}
+ .site-guide #current-projects {grid-template-columns:1fr;gap:0;margin-top:12px}
+ .site-guide h2 {font-size:23px;margin-top:23px}
+ .site-guide .guide-links {gap:0 14px;font-size:14px}
+ .site-guide article {padding:13px 0}
+ .site-guide article p {margin-top:5px;font-size:14px;line-height:1.38}
+ .D.home .spread h1.long-name {font-size:clamp(31px,8.6vw,46px)}
+ .D.home .base {font-size:11px;gap:8px;margin-top:12px}
+ .D.home .tagC {padding:6px 8px}
+ .D.home .base .more {display:inline-flex}
+}
+@media(min-width:741px){
+ .D.home .mast .lighting-row{display:contents}
+}
+@media(max-width:360px){
+ .D.home .mast {column-gap:5px}
+ .D.home .mast .site-guide summary {padding-inline:6px;gap:4px}
+ .D.home .mast b {font-size:clamp(16px,5vw,18px)}
+ .D.home .base {gap:4px;font-size:10px}
+ .D.home .tagC{font-size:10px}
+}
+
+.D .mast .min,.D .mast #theme {position:relative}
+.D .mast :is(.min,#theme,summary):before {content:'';position:absolute;inset:-4px -2px}
+.D.home .base .more {order:1;margin-left:0}
+.D.home .base .choose {margin-left:0}
+.D .mast .lighting-row #lighting {
+  cursor: pointer;
+  appearance: none;
+  height: 34px;
+  line-height: normal;
+  padding: 0 23px 0 8px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+                    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-size: 5px 5px;
+  background-position: right 13px center, right 8px center;
+  background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  .D .mast .lighting-row #lighting { appearance: auto; background-image: none; padding-right: 0; }
+}
+.D.home .site-guide .tabsbar {padding:0}
+@media(max-width:1000px) {
+ .D.home .website-label span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .D.home .website-label {text-transform:capitalize}
+}
+.D.home .plate span:not(.plus) {display:contents}
+.D.home .key:focus-visible {outline-offset:5px}
+.D.home .key:focus:not(:focus-visible):hover {text-decoration:none}
+.D .deck[hidden] {display:none}
+.D .deck .mast .site-guide summary:focus-visible {outline-offset:3px}
+.D .deck .mast .site-guide summary:active {transform:translateY(1px)}
+@media(min-width:741px) and (max-height:800px){
+  .D.home {padding:clamp(16px,3vh,24px) 0 clamp(34px,5vh,42px)}
+  .D.home .deck {padding-block:22px}
+  .D.home .mast {padding-bottom:12px}
+  .D.home .spread {padding-block:16px}
+  .D.home .face {padding-top:13px}
+  .D.home .base {margin-top:8px}
+}
+@media(max-width:740px) {
+  .D.home {padding-block:20px 32px}
+ .D.home .deck .mast .min {width:34px;height:34px}
+  .D.home .mast .site-guide summary {min-height:36px}
+  .D.home .tagC {min-height:36px}
+  .D.home .base .more {order:0}
+  .D.home .site-guide .tabsbar a {min-height:48px}
+}
+@media(min-width:408px) and (max-width:740px) {
+ .D .mast time:after {content:'Vancouver · ' attr(data-time);font:10px 'JetBrains Mono'}
+}
+@media(min-width:366px) and (max-width:407px){
+ .D .mast time:after {content:attr(data-time);font-size:11px}
+}
+@media(max-width:390px) {
+ .D.home .mast b {font-size:clamp(17px, 10vw - 17.5px, 22px)}
+}
+@media(max-width:370px) {
+ .D.home .key {font-size:11px}
+}
+@media(max-width:345px) {
+ .D.home .mast b {font-size:16px}
+ .D.home .key {font-size:10px}
+}
+
+/* Keep the shortcut in the deck so minimizing the console hides it, too. */
+.D .deck .skip-link {
+  top: 10px;
+  left: 14px;
+  padding: 12px 16px;
+  border-radius: 5px;
+  background: var(--spruce-paper);
+  color: var(--ink);
+  font: 700 16px/1.25 var(--grotesk);
+  box-shadow: 0 3px 0 var(--bevel), 0 5px 20px #0d222878;
+}
+.D .deck .skip-link:focus-visible { outline: 3px solid var(--print); outline-offset: 3px; }
+.D .deck .mast .mastlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  border-radius: 5px;
+  font: 600 13px var(--grotesk);
+  text-decoration: none;
+  color: var(--print);
+  background: var(--accent-wash);
+  border-color: var(--mark);
+}
+.D .deck .mast .mastlink:hover { text-decoration: underline; text-underline-offset: 3px; }
+.D.folio .mast { justify-content: flex-start; gap: 12px; }
+.D.folio .mast .lighting-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+}
+.D.folio .lighting-row :is(select,#theme) { margin: 0; height: 34px; }
+.D.folio .mast .min { height: 34px; min-width: 34px; }
+@media (max-width: 760px) {
+  .D.folio .mast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px 8px;
+  }
+  .D.folio .mast b {
+    width: auto;
+    font-size: clamp(18px, 5.75vw, 26px);
+  }
+  .D.folio .mast .mastlink { margin-left: auto; padding: 6px 11px; }
+  .D.folio .mast .min { padding: 0 !important; }
+  .D.folio .mast .lighting-row {
+    flex: 0 0 100%;
+    order: 2;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+  }
+  .D.folio .mast .lighting-row time { margin: 0 auto 0 0; }
+  .D.folio .tabsbar a { font-size: clamp(10.5px, 3vw, 14px); }
+  .D.folio .mast .wordmark { white-space: nowrap; }
+}
+@media (max-width: 365px) {
+  .D.folio .mast b { font-size: clamp(16px, 5.3vw, 18px); }
+  .D.folio .mast { column-gap: 5px; }
+  .D .mast .lighting-row time { display: block; margin-right: auto; }
+  .D .mast .lighting-row #lighting { min-width: 108px; width: 116px; font-size: 10px; }
+}
+@media (min-width: 741px) and (max-width: 810px) {
+  .D.home .spread h1.long-name { font-size: 4.88vw; }
+}
+.D.home .tagC {
+  font-size: clamp(11px, 1.15vw, 12px);
+  padding-block: 0;
+  min-height: 36px;
+}
+.D.home .tagC button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  border-bottom: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.D.home .tagC button:focus-visible { outline-offset: -2px; }
+@media (any-pointer: coarse) and (min-width: 741px), (min-width: 741px) and (max-width: 1120px) {
+  .D.home .tagC { font-size: 12px; }
+  .D.home .tagC button { min-height: 44px; }
+}
+@media (max-width: 345px) {
+  .D.home .tagC { font-size: 10px; }
+}
+
+/* Keep navigation in the same place across long articles and short folders. */
+.D.folio { align-items: start; }
+@media (min-width: 761px) {
+  .D.folio { padding-top: max(30px, clamp(6svh, 50svh - 29rem, 14svh)); }
+}
+.D.home:has(.site-guide[open]) {
+  align-items: start;
+  padding-top: min(var(--guide-top, 6svh), 40svh);
+}
+
+/* Let button labels set the minimum key size, including when the browser
+   enlarges text independently of the viewport. */
+.D .tabsbar a { flex: 1 1 0; min-inline-size: max-content; padding-inline: 3px; }
+.D .bar { height: auto; min-height: 30px; text-align: center; padding-block: 3px; }
+.light-controls { display: contents; }
+@media (max-width: 740px) {
+  .D:is(.home,.folio) .mast .wordmark { white-space: normal; }
+  .D .mast { --control-space: 42px; }
+  .D .mast .light-controls { display: flex; gap: 8px; order: 2; align-items: center; }
+  /* Reserve space for minimize when the header actions wrap together. */
+  .D:is(.home,.folio) .mast :is(.mastlink, .site-guide summary) {
+    margin-left: auto;
+    margin-right: var(--control-space);
+  }
+  .D:is(.home,.folio) .mast .min { margin-left: calc(-1 * var(--control-space)); width: 34px; }
+  .D:is(.home,.folio) .mast .lighting-row { flex: 0 0 100%; order: 2; flex-wrap: wrap; }
+  .D:is(.home,.folio) .mast .lighting-row time { white-space: nowrap; }
+  .D:is(.home,.folio) .mast .lighting-row :is(#lighting,#theme) {
+    height: auto;
+    min-height: max(34px, 1.45em);
+    flex-shrink: 0;
+  }
+  .D .bar { min-height: 23px; }
+  .D .keys { flex-wrap: wrap; row-gap: 12px; }
+  .D .key { min-inline-size: min-content; }
+  .D.home .tagC { flex-wrap: wrap; row-gap: 0; }
+}
+.D.folio .returnline { flex-wrap: wrap; row-gap: 5px; }
+
+/* The static page is also the first paint on a slow connection. Only show
+   controls a visitor can use before the app starts. */
+[data-prerender-route] .D :is(.lighting-row,.min,[data-current],.dial,.keys,.tagC,.choose) {
+  display: none !important;
+}
+[data-prerender-route] .D .face, [data-prerender-route] .D a.plate { display: block; }
+[data-prerender-route] .D #coast { background: url('/sea/still.jpg') center top/cover; }
+[data-prerender-route] .D .mast :is(.mastlink, summary) { margin-left: auto; }
+
+.D .page-state {
+  padding: clamp(36px, 9vh, 100px) 12px;
+  color: var(--print);
+  text-align: center;
+  font: 600 18px/1.4 var(--grotesk);
+}
+.D .page-state h1 { font: 700 clamp(27px, 4vw, 42px)/1.1 var(--grotesk); letter-spacing: -.045em; }
+.D .page-state p { margin: 12px auto 22px; color: var(--faint); font: 16px/1.5 Arial, sans-serif; }
+.D .static-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--edge);
+  font: 600 16px/1.4 var(--grotesk);
+}
+.reload-page {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font: 600 16px/1.25 var(--grotesk, sans-serif);
+  background: var(--glass, #174b59) var(--spruce-grain, none);
+  color: var(--spruce-text, white);
+  box-shadow: var(--spruce-shadow);
+}
+.reload-page:hover { text-decoration: underline; text-underline-offset: .2em; }
+.reload-page:focus-visible { outline: 3px solid var(--print); outline-offset: 4px; }

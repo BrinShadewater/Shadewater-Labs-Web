@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
-import { AuroraPage, TG_MUTED, ad, pp, type AuroraNavigate } from '@/components/aurora/chrome';
+import { MoreFromLab } from '@/components/CaseStudyCard';
+import { useState } from 'react';
+import { ReadingBar } from '@/components/sea/ReadingBar';
+import { AuroraPage, TG_MUTED, pp, type AuroraNavigate } from '@/components/aurora/chrome';
 import { seoAuditExample } from '@/content/seoAuditExample';
 import { buildPath, buildProjectHref, LABS_ORIGIN, BRINESPACE_DOWNLOAD_HEADING_ID, SEO_AUDIT_CHECK_HEADING_ID as checkHeadingId } from '@/lib/routes';
 
@@ -24,7 +26,7 @@ function CopyableCommand({ command, label }: { command: string; label: string })
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 14px', marginTop: 12 }}>
-        <button type="button" className="seo-copy-command" onClick={() => void copyCommand()} style={ad.btnGhost}>{label}</button>
+        <button type="button" className="seo-copy-command press" onClick={() => void copyCommand()}>{label}</button>
         <span role="status" style={{ color: TG_MUTED, fontSize: 14 }}>{status}</span>
       </div>
       <pre style={codeStyle}><code>{command}</code></pre>
@@ -32,13 +34,14 @@ function CopyableCommand({ command, label }: { command: string; label: string })
   );
 }
 
+const sections = [
+  ['seo-audit-finding', 'Findings and changes'],
+  ['seo-audit-verification', 'Verification'],
+  ['seo-audit-production-deploy', 'Production results'],
+  [checkHeadingId, 'Run the check'],
+] as const;
+
 export default function SeoAuditExample({ onNavigate }: { onNavigate: AuroraNavigate }) {
-  useEffect(() => {
-    if (window.location.hash !== `#${checkHeadingId}`) return;
-    const heading = document.getElementById(checkHeadingId);
-    heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView();
-  }, []);
 
   return (
     <AuroraPage
@@ -51,31 +54,34 @@ export default function SeoAuditExample({ onNavigate }: { onNavigate: AuroraNavi
       title={seoAuditExample.title}
       lede={seoAuditExample.description}
     >
-      <article style={pp.section}>
-        <a href={`#${checkHeadingId}`} style={{ ...ad.btnGhost, marginBottom: 20 }}>
+      <ReadingBar page="SEO audit" sections={sections} />
+      <article className="audit-story">
+        <a href={`#${checkHeadingId}`} className="press">
           Jump to the commands <span aria-hidden="true">↓</span>
         </a>
-        <section aria-labelledby="seo-audit-finding">
-          <h2 id="seo-audit-finding" style={pp.sectionTitle}>What we found</h2>
-          <p style={bodyStyle}>
-            The public robots.txt already allowed crawlers through its wildcard rule. It named GPTBot and ChatGPT-User individually, but had no separate entry for OAI-SearchBot, the crawler OpenAI uses for ChatGPT Search. This was a policy clarity improvement. The audit found no robots.txt block to lift.
-          </p>
-          <p style={bodyStyle}>
-            <a href="https://developers.openai.com/api/docs/bots" className="underline underline-offset-4">Read OpenAI’s crawler documentation</a>
-          </p>
-        </section>
-        <section aria-labelledby="seo-audit-change" style={{ marginTop: 32 }}>
-          <h2 id="seo-audit-change" style={pp.sectionTitle}>What we changed</h2>
-          <p style={bodyStyle}>We added a named rule that makes the site’s search crawler policy explicit.</p>
-          <pre style={codeStyle}><code>{robotsRule}</code></pre>
-          <p style={bodyStyle}>
-            <a href="/robots.txt" className="underline underline-offset-4">Inspect the live robots.txt</a>
-            {' · '}
-            <a href="https://github.com/BrinShadewater/Shadewater-Labs-Web/commit/fe4f101" className="underline underline-offset-4">View the published change on GitHub</a>
-          </p>
-        </section>
+        <div className="audit-findings">
+          <section aria-labelledby="seo-audit-finding">
+            <h2 tabIndex={-1} id="seo-audit-finding">What we found</h2>
+            <p style={bodyStyle}>
+              The public robots.txt already allowed crawlers through its wildcard rule. It named GPTBot and ChatGPT-User individually, but had no separate entry for OAI-SearchBot, the crawler OpenAI uses for ChatGPT Search. This was a policy clarity improvement. The audit found no robots.txt block to lift.
+            </p>
+            <p style={bodyStyle}>
+              <a href="https://developers.openai.com/api/docs/bots" className="underline underline-offset-4">Read OpenAI’s crawler documentation</a>
+            </p>
+          </section>
+          <section aria-labelledby="seo-audit-change">
+            <h2 tabIndex={-1} id="seo-audit-change">What we changed</h2>
+            <p style={bodyStyle}>We added a named rule that makes the site’s search crawler policy explicit.</p>
+            <pre style={codeStyle}><code>{robotsRule}</code></pre>
+            <p style={bodyStyle}>
+              <a href="/robots.txt" className="underline underline-offset-4">Inspect the live robots.txt</a>
+              {' · '}
+              <a href="https://github.com/BrinShadewater/Shadewater-Labs-Web/commit/fe4f101" className="underline underline-offset-4">View the published change on GitHub</a>
+            </p>
+          </section>
+        </div>
         <section aria-labelledby="seo-audit-verification" style={{ marginTop: 32 }}>
-          <h2 id="seo-audit-verification" style={pp.sectionTitle}>How we verified it</h2>
+          <h2 tabIndex={-1} id="seo-audit-verification" style={pp.sectionTitle}>How we verified it</h2>
           <ol style={{ ...bodyStyle, listStyle: 'decimal', paddingLeft: 22, display: 'grid', gap: 10 }}>
             <li><strong>Read the live rules.</strong> The site’s robots.txt returned HTTP 200 and contained the named allow rule. The sitemap also returned HTTP 200.</li>
             <li><strong>Tested a public page.</strong> Requests to robots.txt and the <a href={buildPath('webp-example')} className="underline underline-offset-4">WebP example</a> with the OAI-SearchBot user agent returned HTTP 200.</li>
@@ -86,7 +92,7 @@ export default function SeoAuditExample({ onNavigate }: { onNavigate: AuroraNavi
           </p>
         </section>
         <section aria-labelledby="seo-audit-production-deploy" style={{ marginTop: 32 }}>
-          <h2 id="seo-audit-production-deploy" style={pp.sectionTitle}>A production deploy that passed</h2>
+          <h2 tabIndex={-1} id="seo-audit-production-deploy" style={pp.sectionTitle}>A production deploy that passed</h2>
           <p style={bodyStyle}>
             The automated check ran after Vercel deployed commit <code>9af99f1</code> to production on <time dateTime="2026-11-11T00:42:44Z">November 11, 2026 at 00:42 UTC</time>. The workflow printed this line.
           </p>
@@ -103,7 +109,6 @@ export default function SeoAuditExample({ onNavigate }: { onNavigate: AuroraNavi
           <p style={bodyStyle}>
             Run these in a terminal with curl. Use the Labs URLs to reproduce the example, then substitute your site’s domain and a public page you want crawled. In Windows PowerShell, use <code>curl.exe</code> and replace <code>/dev/null</code> with <code>NUL</code> in the second command.
           </p>
-          <style>{'[data-prerender-route] .seo-copy-command { display: none; }'}</style>
           <p style={bodyStyle}><strong>1. Read the published robots.txt.</strong> The command prints response headers and the file. Look for an <code>OAI-SearchBot</code> group, or the <code>*</code> group if there’s no named match. Check whether the rules in that group allow your page’s path. Labs returns <code>200</code> and explicitly allows the path we tested.</p>
           <CopyableCommand command={robotsCommand} label="Copy robots.txt command" />
           <p style={bodyStyle}><strong>2. Test the public page.</strong> This sends a GET request with the crawler’s user-agent name and prints the final HTTP status, content type, and URL after redirects.</p>
@@ -112,10 +117,11 @@ export default function SeoAuditExample({ onNavigate }: { onNavigate: AuroraNavi
             For an HTML page, expect <code>200</code>, <code>text/html</code>, and the intended URL. A <code>403</code> or <code>429</code> is a reason to check access controls, firewall rules, or rate limits. A <code>200</code> can still be a challenge page, so remove <code>-o /dev/null</code> (or <code>-o NUL</code>) to inspect the body if needed. This measures how your site responds to a request bearing that user agent from your connection. Confirm a real OpenAI crawl separately using server logs and <a href="https://developers.openai.com/api/docs/bots" className="underline underline-offset-4">OpenAI’s published crawler IP ranges</a>.
           </p>
         </section>
-        <a href={buildProjectHref('shadewater-seo-skill')} style={{ ...ad.btnGhost, marginTop: 24 }}>
+        <a href={buildProjectHref('shadewater-seo-skill')} className="example-return">
           <span aria-hidden="true">←</span> Back to Shadewater SEO Skill
         </a>
       </article>
+      <MoreFromLab page="seo-audit-example" />
     </AuroraPage>
   );
 }

@@ -109,7 +109,7 @@
     },
     {
       "source": "/projects",
-      "destination": "/index.html"
+      "destination": "/projects/index.html"
     },
     {
       "source": "/projects/brinespace",
@@ -133,11 +133,11 @@
     },
     {
       "source": "/websites",
-      "destination": "/index.html"
+      "destination": "/websites/index.html"
     },
     {
       "source": "/toolkit",
-      "destination": "/index.html"
+      "destination": "/toolkit/index.html"
     },
     {
       "source": "/research",
@@ -145,7 +145,7 @@
     },
     {
       "source": "/about",
-      "destination": "/index.html"
+      "destination": "/about/index.html"
     },
     {
       "source": "/sl-notebook/privacy",
@@ -158,6 +158,9 @@
   ],
   "outputDirectory": "dist",
   "functions": {
-    "api/fishmail-demo.js": { "maxDuration": 30 }
+    "api/fishmail-demo.js": {
+      "maxDuration": 30,
+      "includeFiles": "server/futureproof-pilot/migrations/002-fish-composing.sql"
+    }
   }
 }
