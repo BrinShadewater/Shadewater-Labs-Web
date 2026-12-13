@@ -6,6 +6,8 @@ import { checkAsset, readCatalogue } from '../scripts/verify-releases.mjs';
 test('each built tool card has one ZIP matching its repository and tag', async () => {
   const html = await readFile('dist/projects/index.html', 'utf8');
   const tools = readCatalogue(html);
+  const missing = html.replace(/<article\b[^>]*class="pp-releaseCard"[^>]*>[\s\S]*?<\/article>/, '');
+  assert.throws(() => readCatalogue(missing), /Missing tool card/);
   assert.equal(tools.length, (html.match(/href="[^"]+\/releases\/download\//g) ?? []).length);
   assert.throws(() => readCatalogue(html.replace(tools[0].url, tools[0].url + '.old')), /Wrong download/);
   assert.throws(() => readCatalogue(html + html), /Duplicate tool/);

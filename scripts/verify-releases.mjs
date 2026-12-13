@@ -1,12 +1,20 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+// The published page cannot tell us which cards have gone missing. Use the
+// repository fields in the catalogue source, even during the dependency-free
+// scheduled run. Read data only, without executing the app or refreshing dates.
+const source = readFileSync(new URL('../src/content/openSource.ts', import.meta.url), 'utf8');
+const expected = [...source.matchAll(/^\s*repo:\s*['"]BrinShadewater\/([\w.-]+)['"]/gm)].map(m => m[1]);
+assert.ok(expected.length, 'Could not identify tool repositories in openSource.ts');
 
 // Inspect the HTML a visitor gets before JavaScript, one tool card at a time.
 export function readCatalogue(html) {
   const cards = html.match(/<article\b[^>]*class="pp-releaseCard"[^>]*>[\s\S]*?<\/article>/g) ?? [];
   assert.ok(cards.length, 'No tool cards in the published catalogue');
   const seen = new Set();
-  return cards.map(card => {
+  const tools = cards.map(card => {
     const hrefs = [...card.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
     const notes = hrefs.filter(link => link.includes('/releases/tag/'));
     assert.equal(notes.length, 1, 'Expected one release notes link per tool');
@@ -20,6 +28,9 @@ export function readCatalogue(html) {
     assert.deepEqual(hrefs.filter(link => link.includes('/releases/download/')), [url], `Wrong download for ${repo}`);
     return { repo, tag, name, url };
   });
+  for (const repo of expected) assert.ok(seen.has(repo), `Missing tool card for ${repo}`);
+  assert.equal(tools.length, expected.length, 'Catalogue and published card counts differ');
+  return tools;
 }
 
 export function checkAsset(tool, release, bytes) {
