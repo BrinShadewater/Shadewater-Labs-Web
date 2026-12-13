@@ -1,0 +1,200 @@
+diff --git a/src/features/fish-mail/OceanScreen.tsx b/src/features/fish-mail/OceanScreen.tsx
+--- a/src/features/fish-mail/OceanScreen.tsx
++++ b/src/features/fish-mail/OceanScreen.tsx
+@@ -55,5 +55,5 @@
+   },[refresh,clock]);
+   const carriers=new Set((ocean.deliveries ?? []).filter(delivery=>delivery.createdAt<=ocean.serverTime && delivery.deliverAt>ocean.serverTime).map(delivery=>delivery.senderId)).size;
+-  return <main ref={screen} className="big-ocean" aria-label="Big Ocean Mode">
++  return <main ref={screen} className="big-ocean" data-access={access} aria-label="Big Ocean Mode">
+     <OceanBackdrop bigScreen/>
+     <OceanAnnouncements messages={ocean.announcements} clock={clock} receivedAt={ocean.serverTime}/>
+@@ -64,5 +64,5 @@
+     {access==='loading' && <p className="big-ocean-centre" role="status">Finding the school…</p>}
+     {access==='ready' && !ocean.attendees.length && <p className="big-ocean-centre">The ocean is waiting.<small>Attendees appear as they sign in to FishMail.</small></p>}
+-    {access==='signin' && <section className="big-ocean-access"><h2>Bring the ocean to this screen</h2><JoinPilot operator={false} onJoin={()=>setRefresh(value=>value+1)} /></section>}
++    {access==='signin' && <div className="big-ocean-access"><JoinPilot operator={false} onJoin={()=>setRefresh(value=>value+1)} /></div>}
+     {error && <p className="big-ocean-status" role="status">{error}</p>}
+     <nav className="big-ocean-controls" aria-label="Ocean display controls"><Link to="/">Back to FishMail</Link><button disabled={access!=='ready' || !ocean.attendees.length || feeding.disabled} title={feeding.reason ?? "Feed nearby fish on this screen"} aria-label="Feed fish" aria-busy={feeding.cooling} onClick={feeding.feed}>{feeding.cooling?'Feeding…':'Feed fish'}</button><button aria-pressed={names} onClick={()=>setNames(value=>!value)}>{names?'Hide names':'Show names'}</button><button aria-keyshortcuts="F" title="Toggle full screen (F); exit with Esc" onClick={()=>void toggleFullscreen()}>{fullscreen?<Minimize size={17}/>:<Maximize size={17}/>} {fullscreen?'Exit full screen':'Enter full screen'}</button></nav>
+diff --git a/src/features/fish-mail/ocean-screen.css b/src/features/fish-mail/ocean-screen.css
+--- a/src/features/fish-mail/ocean-screen.css
++++ b/src/features/fish-mail/ocean-screen.css
+@@ -9,5 +9,79 @@
+ .big-ocean-controls:hover,.big-ocean-controls:focus-within{opacity:1}.big-ocean-controls button,.big-ocean-controls a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 13px;color:#e7f6f2;font:12px Inter,sans-serif;text-decoration:none;border-radius:24px}.big-ocean-controls button:hover,.big-ocean-controls a:hover,.big-ocean-controls button[aria-pressed=true]{background:#ffffff12}.big-ocean button:focus-visible,.big-ocean a:focus-visible,.big-ocean input:focus-visible,.big-ocean summary:focus-visible{outline:2px solid #a2e2d5;outline-offset:3px}
+ .big-ocean-centre{position:absolute;left:20%;right:20%;top:40%;text-align:center;font-family:'Cormorant Garamond',serif;font-size:40px;color:#c0dbdd}.big-ocean-centre small{display:block;margin-top:14px;font:13px Inter,sans-serif}
+-.big-ocean-access{position:absolute;inset:100px max(20px,calc((100% - 560px)/2)) 100px;overflow:auto;background:#102d3bef;padding:24px;border:1px solid #c0dbdd33;border-radius:12px;color:#e7f6f2}.big-ocean-access h2{font-family:'Cormorant Garamond',serif;font-size:30px}.big-ocean-access label{display:block;font-size:13px;margin:14px 0}.big-ocean-access input:not([type=checkbox]){display:block;width:100%;padding:10px;margin-top:8px;color:#e7f6f2;background:#ffffff0a;border:1px solid #c0dbdd55;border-radius:4px;font:16px Inter,sans-serif}.big-ocean-access button{min-height:44px;padding:10px 16px;color:#e7f6f2;background:#ffffff15;border-radius:4px}.big-ocean-access p{font-size:13px;line-height:1.6;color:#c0dbdd}.big-ocean-access details{margin-top:24px}.big-ocean-access summary{cursor:pointer;font-size:13px}
++/* Let the signed-out form use the space left by the actual header and toolbar.
++   The full-screen aquarium keeps its original layout once a guest joins. */
++.big-ocean[data-access="signin"] {
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  gap: clamp(8px, 2vh, 20px);
++  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
++    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
++}
++
++.big-ocean[data-access="signin"] .big-ocean-canvas {
++  position: absolute;
++  inset: 0;
++}
++
++.big-ocean[data-access="signin"] :is(.big-ocean-heading, .big-ocean-controls, .big-ocean-status) {
++  position: static;
++  transform: none;
++  max-width: 100%;
++  flex: none;
++}
++
++.big-ocean[data-access="signin"] .big-ocean-heading {
++  align-self: stretch;
++  padding: 0 clamp(4px, 2vw, 24px);
++}
++
++/* The guest cannot see a fish count until the ocean has loaded. */
++.big-ocean[data-access="signin"] .big-ocean-heading > span { display: none; }
++
++.big-ocean-access {
++  width: min(100%, 520px);
++  min-height: 0;
++  margin-block: auto;
++  overflow: auto;
++  color: #e7f6f2;
++  border-radius: 16px;
++}
++
++.big-ocean-access .live-join {
++  margin: 0;
++  padding: clamp(16px, 4vw, 28px);
++  background: #102d3bf5;
++  border: 1px solid #c0dbdd55;
++  border-radius: inherit;
++}
++
++.big-ocean-access h2 { font: 600 30px/1.1 'Cormorant Garamond', serif; margin: 0; }
++.big-ocean-access p { margin: 12px 0; color: #c0dbdd; font-size: 13px; line-height: 1.5; }
++.big-ocean-access label { font-size: 13px; }
++.big-ocean-access input { min-height: 44px; padding: 10px; background: #ffffff0a; color: inherit; border-color: #c0dbdd55; }
++.big-ocean-access button { min-height: 44px; }
++
++.big-ocean-access .join-pending {
++  width: fit-content;
++  margin-inline: auto;
++  text-align: center;
++}
++.big-ocean-access .join-pending p { margin: 0; font-size: 16px; }
++
++@media (max-height: 500px) and (min-width: 500px) {
++  .big-ocean[data-access="signin"] { gap: 6px; padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom)); }
++  .big-ocean[data-access="signin"] .big-ocean-heading p { display: none; }
++  .big-ocean[data-access="signin"] .big-ocean-heading h1 { font-size: 26px; }
++  .big-ocean[data-access="signin"] .big-ocean-controls { width: auto; }
++  .big-ocean-access .live-join { padding: 12px 16px; }
++  .big-ocean-access h2 { font-size: 26px; }
++  .big-ocean-access p { margin: 6px 0 10px; }
++  .big-ocean-access form { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; }
++  .big-ocean-access label { flex: 1 1 132px; margin: 0; gap: 5px; }
++  .big-ocean-access form > .button { width: auto; }
++  .big-ocean-access form > [role="alert"] { order: 1; width: 100%; margin: 0; }
++}
++
+ .big-ocean-status{position:absolute;bottom:88px;left:10%;right:10%;text-align:center;font-size:12px;color:#e7f6f2}
+ @media(max-width:650px){.big-ocean-heading{left:20px;right:20px;top:18px}.big-ocean-heading h1{font-size:28px}.big-ocean-heading>span{max-width:110px;text-align:right;line-height:1.5}.big-ocean-controls{width:calc(100% - 24px);white-space:normal;justify-content:center;flex-wrap:wrap;border-radius:12px;gap:0;padding:2px;opacity:.8;bottom:12px}.big-ocean-controls button,.big-ocean-controls a{font-size:10px;padding:5px 8px}.big-ocean-controls svg{width:14px}.big-ocean-centre{left:12%;right:12%;font-size:30px}}
+diff --git a/src/features/live/JoinPilot.tsx b/src/features/live/JoinPilot.tsx
+--- a/src/features/live/JoinPilot.tsx
++++ b/src/features/live/JoinPilot.tsx
+@@ -1,5 +1,5 @@
+ import { useState, type FormEvent } from "react";
+ import { api, errorText, type Principal } from "./api";
+-import { useTestAccess } from './TestAccess';
++import { useAccessPolicy } from './TestAccess';
+ export function JoinPilot({
+   operator,
+@@ -11,5 +11,5 @@
+   const [error, setError] = useState("");
+   const [busy, setBusy] = useState(false);
+-  const openAccess = useTestAccess();
++  const { enabled: openAccess, failed, retry } = useAccessPolicy();
+   async function submit(event: FormEvent<HTMLFormElement>) {
+     event.preventDefault();
+@@ -35,4 +35,17 @@
+       setBusy(false);
+     }
++  }
++  // Only an explicit false means this event needs a code.
++  if (!operator && openAccess === undefined) {
++    if (!failed) {
++      return <div className="live-join join-pending"><p role="status">Checking access…</p></div>;
++    }
++    return (
++      <section className="live-card live-join">
++        <h2>Join FishMail</h2>
++        <p role="alert">We couldn’t check access to FishMail.</p>
++        <button type="button" className="button" onClick={retry}>Try again</button>
++      </section>
++    );
+   }
+   return (
+diff --git a/src/features/live/TestAccess.tsx b/src/features/live/TestAccess.tsx
+--- a/src/features/live/TestAccess.tsx
++++ b/src/features/live/TestAccess.tsx
+@@ -3,16 +3,29 @@
+ import { api, errorText, type Principal } from './api';
+
+-function useAccessPolicy() {
+-  const [policy,setPolicy]=useState({enabled:false,moderationEnabled:false});
++type AccessPolicy = { enabled: boolean; moderationEnabled?: boolean };
++
++export function useAccessPolicy() {
++  const [policy, setPolicy] = useState<AccessPolicy | null>(null);
++  const [failed, setFailed] = useState(false);
++  const [attempt, setAttempt] = useState(0);
+   useEffect(() => {
+     let current = true;
+-    api<{enabled:boolean;moderationEnabled?:boolean}>('/test-access').then(value => {
+-      if(current)setPolicy({enabled:value.enabled,moderationEnabled:value.moderationEnabled ?? value.enabled});
+-    }).catch(() => {});
++    api<AccessPolicy>('/test-access').then(value => {
++      if (!current) return;
++      if (typeof value?.enabled === 'boolean') setPolicy(value);
++      else setFailed(true);
++    }).catch(() => { if (current) setFailed(true); });
+     return () => { current = false; };
+-  }, []);
+-  return policy;
++  }, [attempt]);
++  return {
++    enabled: policy?.enabled,
++    moderationEnabled: policy?.moderationEnabled ?? policy?.enabled ?? false,
++    failed,
++    retry: () => {
++      setFailed(false);
++      setAttempt(n => n + 1);
++    },
++  };
+ }
+-export function useTestAccess(){return useAccessPolicy().enabled;}
+
+ export function ModView({principal, roomId = 'wed-keynote-1', active = false, onChange, onViewChange}: {principal: Principal; roomId?: string; active?:boolean; onChange?:(p:Principal)=>void; onViewChange?:(active:boolean)=>void}) {
+diff --git a/src/fishmail-demo.css b/src/fishmail-demo.css
+--- a/src/fishmail-demo.css
++++ b/src/fishmail-demo.css
+@@ -47,5 +47,19 @@
+   max-width: none;
+   margin: 0;
++}
++
++/* Keep the session check in place until the whole signed-out view is ready. */
++.fishmail-join-layout:has(.join-pending) {
++  display: block;
++}
++
++.fishmail-join-layout:has(.join-pending) :is(.mail-recovery, .fishmail-join-preview) {
++  display: none;
++}
++
++.fishmail-join-forms .join-pending > p {
++  font: inherit;
++  margin-block: 1em;
+ }
+
+ .fishmail-join-preview {
