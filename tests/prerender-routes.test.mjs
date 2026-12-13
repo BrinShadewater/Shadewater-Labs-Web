@@ -31,6 +31,17 @@ test('deployment routes serve the matching rendered HTML before JavaScript start
 const shell = (route) => new URL(`../dist/${route}/index.html`, import.meta.url);
 const homeShell = new URL('../dist/index.html', import.meta.url);
 
+test('the public bio and text guide use the approved role without a phone number', async () => {
+  for (const source of [shell('about'), new URL('../dist/llms-full.txt', import.meta.url)]) {
+    const text = await readFile(source, 'utf8');
+    assert.match(text, /\bAssistant Director\b/);
+    assert.doesNotMatch(text, /\b(?:first|1st)\s+assistant director\b/i);
+    assert.doesNotMatch(text, /(?:href=["'](?:tel|sms):|["']telephone["']\s*:)/i);
+    const visible = text.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ');
+    assert.doesNotMatch(visible, /(?:^|[^\d])(?:\+?1[ .-]?)?\(?[2-9]\d{2}\)?[ .-]*[2-9]\d{2}[ .-]*\d{4}\b/);
+  }
+});
+
 const attr = (html, pattern) => {
   const m = html.match(pattern);
   return m ? m[1] : null;

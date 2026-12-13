@@ -118,7 +118,7 @@ export default function About({ onNavigate }: { onNavigate: AuroraNavigate }) {
         <div className="profile-notes">
           <section>
             <h3>Film &amp; software</h3>
-            <p>Alex’s background spans film production and computer science. He’s a producer and first assistant director whose independent film work includes the horror feature <em>Strange Harvest</em>.</p>
+            <p>Alex’s background spans film production and computer science. He works as a producer and Assistant Director. His independent film credits include the horror feature <em>Strange Harvest</em>.</p>
             <p>He’s the CEO of Shadewater Labs and a producer at Adorable Damage and Pathogen Pictures.</p>
             <p>His <a href={buildPath('projects')}>other projects</a> include Data Goblin’s bilingual reader, InkMaster’s print preparation tools and an e-ink desk prototype.</p>
           </section>
