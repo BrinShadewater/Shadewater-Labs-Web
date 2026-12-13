@@ -4,10 +4,18 @@ import { ProjectReturn } from '@/components/sea/ProjectReturn';
 import { useGallery } from '@/components/sea/viewerHistory';
 import { ShotLink, ShotViewer } from '@/components/sea/ShotViewer';
 import { ad, type AuroraNavigate } from '@/components/aurora/chrome';
+import devLog from '@/content/brinespace-dev-log.json';
 import { brineSpace } from '@/content/currentProjects';
 import { buildPath, buildProjectHref, PAGE_HEADING_ID, BRINESPACE_DOWNLOAD_HEADING_ID as downloadHeadingId } from '@/lib/routes';
 
 const expeditionHeadingId = 'expedition-heading';
+const devLogHeadingId = 'dev-log';
+const logDateFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 const screenshotPath = '/brinespace-050';
 
 const gallery = [
@@ -58,6 +66,7 @@ const sections = [
   ['brine-release-heading', 'Release notes'],
   [expeditionHeadingId, 'Expedition guide'],
   ['brine-gallery-heading', 'Gallery'],
+  [devLogHeadingId, 'Dev Log'],
   ['brinespace-start-heading', 'Start a new loop'],
   ['brinespace-feedback-heading', 'Feedback'],
   ['brinespace-pipeline-heading', 'Tools'],
@@ -87,6 +96,7 @@ export default function BrineSpace(_props: { onNavigate: AuroraNavigate }) {
                 <div className="brine-jump-links">
                   <a href={`#${downloadHeadingId}`} className="brine-text-link">Check platform details <span aria-hidden="true">↓</span></a>
                   <a href={`#${expeditionHeadingId}`} className="brine-text-link">See how it plays <span aria-hidden="true">↓</span></a>
+                  <a href={`#${devLogHeadingId}`} className="brine-text-link">Read the Dev Log <span aria-hidden="true">↓</span></a>
                 </div>
               </div>
             </div>
@@ -222,6 +232,42 @@ export default function BrineSpace(_props: { onNavigate: AuroraNavigate }) {
                   </a>
                 </figcaption>
               </figure>
+            ))}
+          </div>
+        </section>
+
+        <section className="brine-dev-log" aria-labelledby={devLogHeadingId}>
+          <h2 id={devLogHeadingId} tabIndex={-1}>Dev Log</h2>
+          <p className="brine-section-intro">Browse BrineSpace’s releases and development builds from 0.4.0 onward. Each entry shows its build status and platforms.</p>
+          <div className="brine-log-entries">
+            {devLog.map((entry) => (
+              <details className="brine-log-entry" key={entry.version}>
+                <summary>
+                  <span className="brine-log-header">
+                    <span className="brine-log-meta">
+                      <strong className="brine-log-version">{entry.version}</strong>
+                      <span className="brine-log-status" data-status={entry.status}>
+                        {entry.status === 'Development' ? 'In development' : entry.status}
+                      </span>
+                      <time dateTime={entry.date}>{logDateFormat.format(new Date(entry.date))}</time>
+                    </span>
+                    <span className="brine-log-title">{entry.title}</span>
+                    <span className="brine-log-overview">{entry.summary}</span>
+                  </span>
+                  <span className="brine-log-toggle" aria-hidden="true" />
+                </summary>
+                <div className="brine-log-body">
+                  <p className="brine-log-platforms"><strong>Platforms</strong> {entry.platforms}</p>
+                  {entry.sections.map((section) => (
+                    <section className="brine-log-group" key={section.title}>
+                      <h3>{section.title}</h3>
+                      <ul>
+                        {section.changes.map((change) => <li key={change}>{change}</li>)}
+                      </ul>
+                    </section>
+                  ))}
+                </div>
+              </details>
             ))}
           </div>
         </section>
