@@ -123,10 +123,46 @@ function prerenderShells(): Plugin {
   }
 }
 
+// Vite otherwise falls back to the homepage for extensionless URLs, hiding
+// the actual prerendered pages and replacing the 404 with a successful response.
+function staticPreview(): Plugin {
+  return {
+    name: 'labs-static-preview',
+    config(_, { isPreview }) {
+      if (isPreview) return { appType: 'mpa' }
+    },
+    configurePreviewServer({ config, middlewares }) {
+      const routes = JSON.parse(readFileSync(path.join(config.root, 'vercel.json'), 'utf8'))
+      const pages = new Map<string, string>()
+      for (const { source, destination } of routes.rewrites) {
+        if (!source.includes(':') && destination.endsWith('.html')) pages.set(source, destination)
+      }
+      const missing = readFileSync(path.resolve(config.root, config.build.outDir, '404.html'))
+      middlewares.use((req, _res, next) => {
+        if (req.url && (req.method === 'GET' || req.method === 'HEAD')) {
+          const [pathname] = req.url.split('?', 1)
+          const target = pages.get(pathname)
+          if (target) req.url = target + req.url.slice(pathname.length)
+        }
+        next()
+      })
+      // This hook runs after Vite has had a chance to serve real files.
+      return () => {
+        middlewares.use((req, res, next) => {
+          if (!req.headers.accept?.includes('text/html') ||
+              (req.method !== 'GET' && req.method !== 'HEAD')) return next()
+          res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' })
+          res.end(req.method === 'HEAD' ? undefined : missing)
+        })
+      }
+    },
+  }
+}
+
 export default defineConfig({
   // Every static route uses the entry HTML. Include the page styles there so
   // the prerendered fallback also works before or without the lazy JS chunks.
   build: { cssCodeSplit: false },
-  plugins: [react(), prerenderShells()],
+  plugins: [react(), prerenderShells(), staticPreview()],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
 })
