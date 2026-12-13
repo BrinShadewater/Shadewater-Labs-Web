@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+
+// Inspect the HTML a visitor gets before JavaScript, one tool card at a time.
+export function readCatalogue(html) {
+  const cards = html.match(/<article\b[^>]*class="pp-releaseCard"[^>]*>[\s\S]*?<\/article>/g) ?? [];
+  assert.ok(cards.length, 'No tool cards in the published catalogue');
+  const seen = new Set();
+  return cards.map(card => {
+    const hrefs = [...card.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+    const notes = hrefs.filter(link => link.includes('/releases/tag/'));
+    assert.equal(notes.length, 1, 'Expected one release notes link per tool');
+    const match = /^https:\/\/github\.com\/BrinShadewater\/([\w.-]+)\/releases\/tag\/(v\d+\.\d+\.\d+)$/.exec(notes[0]);
+    assert.ok(match, `Unexpected release URL: ${notes[0]}`);
+    const [, repo, tag] = match;
+    assert.ok(!seen.has(repo), `Duplicate tool: ${repo}`);
+    seen.add(repo);
+    const name = `${repo}-${tag}.zip`;
+    const url = `https://github.com/BrinShadewater/${repo}/releases/download/${tag}/${name}`;
+    assert.deepEqual(hrefs.filter(link => link.includes('/releases/download/')), [url], `Wrong download for ${repo}`);
+    return { repo, tag, name, url };
+  });
+}
+
+export function checkAsset(tool, release, bytes) {
+  assert.equal(release.tag_name, tool.tag, `${tool.repo} catalogue version differs from latest stable release`);
+  const asset = release.assets.find(item => item.name === tool.name);
+  assert.ok(asset, `Missing ${tool.name}`);
+  assert.equal(asset.browser_download_url, tool.url);
+  assert.equal(bytes.length, asset.size);
+  assert.equal('sha256:' + createHash('sha256').update(bytes).digest('hex'), asset.digest,
+    `Checksum mismatch for ${tool.name}`);
+}
+
+async function request(url, headers = {}) {
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(30000) });
+  assert.ok(response.ok, `${response.status} fetching ${url}`);
+  return response;
+}
+
+async function verifyPublishedTools() {
+  const html = await (await request('https://shadewaterlabs.com/projects')).text();
+  const tools = readCatalogue(html);
+  const headers = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
+  for (const tool of tools) {
+    const release = await (await request(`https://api.github.com/repos/BrinShadewater/${tool.repo}/releases/latest`, headers)).json();
+    const bytes = new Uint8Array(await (await request(tool.url)).arrayBuffer());
+    checkAsset(tool, release, bytes);
+    console.log('Verified', tool.name, bytes.length, 'bytes');
+  }
+}
+
+if (import.meta.main) verifyPublishedTools().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
