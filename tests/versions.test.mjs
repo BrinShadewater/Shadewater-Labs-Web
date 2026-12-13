@@ -14,7 +14,7 @@ test('each tool ZIP matches its release tag and filename in the static catalogue
     const [, owner, repo, releases, download, tag, asset, ...extra] = url.pathname.split('/');
     assert.deepEqual([owner, releases, download], ['BrinShadewater', 'releases', 'download']);
     assert.match(tag, /^v\d+\.\d+\.\d+$/);
-    assert.equal(asset, `${repo}-${tag}.invalid`, 'Pilot deliberately expects the wrong extension');
+    assert.equal(asset, `${repo}-${tag}.zip`);
     assert.equal(extra.length, 0);
     assert.ok(!repositories.has(repo), `Duplicate download for ${repo}`);
     repositories.add(repo);
