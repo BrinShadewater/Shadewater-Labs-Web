@@ -1,10 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
-import { AuroraPage, TG_MUTED, ad, pp, type AuroraNavigate } from '@/components/aurora/chrome';
+import { MoreFromLab } from '@/components/CaseStudyCard';
+import { useState } from 'react';
+import { ReadingBar } from '@/components/sea/ReadingBar';
+import { WebpCompare } from './WebpCompare';
+import { AuroraPage, TG_MUTED, pp, type AuroraNavigate } from '@/components/aurora/chrome';
 import { webpExample } from '@/content/webpExample';
 import { buildPath, buildProjectHref, LABS_ORIGIN } from '@/lib/routes';
 
-const { title, description, source, preview, variants } = webpExample;
-const srcSet = variants.map(({ src, width }) => `${src} ${width}w`).join(', ');
+const sections = [
+  ['webp-example-files', 'Exported files'],
+  ['webp-example-browser-selection', 'Browser tests'],
+  ['webp-example-html', 'Responsive HTML'],
+] as const;
+
+const { title, preview, variants } = webpExample;
 const snippetSrcSet = variants.map(({ src, width }) => `${LABS_ORIGIN}${src} ${width}w`).join(',\n    ');
 const htmlSnippet = `<img
   src="${LABS_ORIGIN}${preview.src}"
@@ -20,41 +28,26 @@ const formatSize = (bytes: number) => `${(bytes / 1000).toFixed(1)} kB`;
 const cellStyle = { padding: '10px 8px', borderBottom: 'var(--ad-card-border)', textAlign: 'left' } as const;
 const tableStyle = { width: '100%', borderCollapse: 'collapse', color: 'var(--ad-copy)', fontSize: 14 } as const;
 const fileLinkStyle = { color: 'var(--ocean-accent)', textDecoration: 'underline', textUnderlineOffset: 3 } as const;
-const imageStyle = { ...pp.figureImage, aspectRatio: '16 / 9', objectFit: 'contain' } as const;
 
-// Fresh Chromium 158 contexts at each viewport and DPR. File widths come from
+// Fresh Chromium 145 contexts at each viewport and DPR. File widths come from
 // currentSrc after decoding and a successful image response. Preview widths are rounded.
 const browserMeasurements = [
-  { viewport: 360, previewWidth: 290, density: 1, fileWidth: 320 },
-  { viewport: 360, previewWidth: 290, density: 2, fileWidth: 768 },
-  { viewport: 360, previewWidth: 290, density: 3, fileWidth: 800 },
-  { viewport: 390, previewWidth: 320, density: 1, fileWidth: 320 },
-  { viewport: 390, previewWidth: 320, density: 2, fileWidth: 768 },
-  { viewport: 640, previewWidth: 570, density: 1, fileWidth: 768 },
-  { viewport: 768, previewWidth: 327, density: 1, fileWidth: 480 },
-  { viewport: 768, previewWidth: 327, density: 2, fileWidth: 768 },
-  { viewport: 1440, previewWidth: 408, density: 1, fileWidth: 480 },
-  { viewport: 1440, previewWidth: 408, density: 2, fileWidth: 800 },
+  { viewport: 360, previewWidth: 306, density: 1, fileWidth: 320 },
+  { viewport: 360, previewWidth: 306, density: 2, fileWidth: 768 },
+  { viewport: 360, previewWidth: 306, density: 3, fileWidth: 800 },
+  { viewport: 390, previewWidth: 335, density: 1, fileWidth: 480 },
+  { viewport: 390, previewWidth: 335, density: 2, fileWidth: 768 },
+  { viewport: 640, previewWidth: 528, density: 1, fileWidth: 768 },
+  { viewport: 768, previewWidth: 672, density: 1, fileWidth: 768 },
+  { viewport: 768, previewWidth: 672, density: 2, fileWidth: 800 },
+  { viewport: 1024, previewWidth: 494, density: 1, fileWidth: 768 },
+  { viewport: 1440, previewWidth: 625, density: 1, fileWidth: 768 },
+  { viewport: 1440, previewWidth: 625, density: 2, fileWidth: 800 },
 ] as const;
 const filePathsByWidth = new Map(variants.map(({ width, src }) => [width, src]));
 
-function findLoadedVariant(image: HTMLImageElement) {
-  if (!image.complete || !image.naturalWidth || !image.currentSrc) return undefined;
-  const path = new URL(image.currentSrc).pathname;
-  return variants.find(variant => variant.src === path);
-}
-
 export default function WebpExample({ onNavigate }: { onNavigate: AuroraNavigate }) {
   const [copyStatus, setCopyStatus] = useState('');
-  const [loadedVariant, setLoadedVariant] = useState<(typeof variants)[number]>();
-  const previewImage = useRef<HTMLImageElement>(null);
-
-  useEffect(() => {
-    // A cached image can finish before React attaches its load handler.
-    const image = previewImage.current;
-    if (image) setLoadedVariant(findLoadedVariant(image));
-  }, []);
-
   const copyHtml = async () => {
     try {
       await navigator.clipboard.writeText(htmlSnippet);
@@ -65,40 +58,18 @@ export default function WebpExample({ onNavigate }: { onNavigate: AuroraNavigate
   };
 
   return (
-    <AuroraPage theme="ocean" layout="article" active="projects" onNavigate={onNavigate} sectionLabel="Webp Me Daddy example" eyebrow="WORKED EXAMPLE · IMAGE OPTIMIZATION" title={title} lede={description}>
-      <article style={pp.section}>
-        <h2 style={pp.sectionTitle}>Original and optimized</h2>
-        <p style={{ ...pp.projectBlurb, maxWidth: '65ch', marginBottom: 20 }}>
-          Webp Me Daddy exported four widths from one Shadewater Labs homepage screenshot. Compare the original JPEG with the WebP your browser chooses below.
-        </p>
-        <p style={{ ...pp.projectBlurb, maxWidth: '65ch', marginBottom: 20 }}>
-          In the preview below, <code>srcset</code> lists those four WebP files and their pixel widths. <code>sizes</code> tells the browser how wide the image will appear in the layout. The browser uses that width and the screen’s pixel density to choose a file.
-        </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 330px), 1fr))', gap: 'var(--ad-grid-gap)' }}>
-          <figure style={{ ...pp.projectCard, padding: 14 }}>
-            <img src={source.src} alt={source.alt} width={source.width} height={source.height} loading="lazy" decoding="async" style={imageStyle} />
-            <figcaption style={{ ...pp.projectBlurb, marginTop: 12 }}>Original JPEG · {source.width} × {source.height} · {formatSize(source.bytes)}</figcaption>
-          </figure>
-          <figure style={{ ...pp.projectCard, padding: 14 }}>
-            <img
-              {...preview}
-              ref={previewImage}
-              srcSet={srcSet}
-              sizes="auto, (max-width: 717px) calc(100vw - 70px), (max-width: 768px) calc(50vw - 59px), (max-width: 960px) calc(50vw - 71px), 409px"
-              loading="lazy"
-              decoding="async"
-              onLoad={(event) => setLoadedVariant(findLoadedVariant(event.currentTarget))}
-              style={imageStyle}
-            />
-            <figcaption style={{ ...pp.projectBlurb, marginTop: 12 }}>
-              {loadedVariant
-                ? <>WebP loaded · {loadedVariant.width} × {loadedVariant.height} · {formatSize(loadedVariant.bytes)}</>
-                : 'Responsive WebP · browser-selected width'}
-            </figcaption>
-          </figure>
-        </div>
+    <AuroraPage theme="ocean" layout="article" active="projects" onNavigate={onNavigate} sectionLabel="Webp Me Daddy example" eyebrow="WORKED EXAMPLE · IMAGE OPTIMIZATION" title={title} lede="">
+      <ReadingBar page="WebP" sections={sections} />
+      <article className="webp-article">
+        <WebpCompare />
+        <nav className="webp-shortcuts" aria-label="Example files">
+          <a className="press" href="#webp-example-html">Get the HTML ↓</a>
+          <a href="/webp-example/webp-me-daddy-example.zip" download>Download ZIP ↓</a>
+          <a href="#webp-example-browser-selection">Browser tests ↓</a>
+        </nav>
         <section aria-labelledby="webp-example-files" style={{ marginTop: 32 }}>
-          <h2 id="webp-example-files" style={pp.sectionTitle}>The exported files</h2>
+          <h2 tabIndex={-1} id="webp-example-files" style={pp.sectionTitle}>The exported files</h2>
+          <p style={pp.projectBlurb}>Webp Me Daddy exported four sizes from a {webpExample.source.width} × {webpExample.source.height} JPEG. Choose Auto above to let your browser select a file. The <code>srcset</code> lists available widths and <code>sizes</code> describes the space for the image.</p>
           <table aria-labelledby="webp-example-files" style={tableStyle}>
             <thead>
               <tr><th scope="col" style={cellStyle}>WebP dimensions</th><th scope="col" style={cellStyle}>File size</th><th scope="col" style={cellStyle}>Example use</th></tr>
@@ -116,9 +87,9 @@ export default function WebpExample({ onNavigate }: { onNavigate: AuroraNavigate
           <p style={{ color: TG_MUTED, fontSize: 14, marginTop: 12 }}>These are the sizes from this run. The best file for a visitor depends on the display width and pixel density.</p>
         </section>
         <section aria-labelledby="webp-example-browser-selection" style={{ marginTop: 32 }}>
-          <h2 id="webp-example-browser-selection" style={pp.sectionTitle}>Which WebP did the browser load?</h2>
+          <h2 tabIndex={-1} id="webp-example-browser-selection" style={pp.sectionTitle}>Which WebP did the browser load?</h2>
           <p id="webp-example-browser-method" style={{ ...pp.projectBlurb, maxWidth: '65ch', marginBottom: 12 }}>
-            We loaded the on-page preview in a fresh Chromium 158 session for each viewport width and device pixel ratio (DPR), then checked the image URL the browser actually loaded. Viewport and preview widths are in CSS pixels.
+            We tested Auto in a fresh Chromium 145 session for each viewport width and device pixel ratio (DPR), then checked the image URL the browser loaded. Viewport and preview widths are in CSS pixels.
           </p>
           <table aria-labelledby="webp-example-browser-selection" aria-describedby="webp-example-browser-method" style={tableStyle}>
             <thead>
@@ -141,11 +112,11 @@ export default function WebpExample({ onNavigate }: { onNavigate: AuroraNavigate
             </tbody>
           </table>
           <p style={{ color: TG_MUTED, fontSize: 14, marginTop: 12 }}>
-            At 640 px the preview fills one column. At 768 px the two images sit side by side, so the preview gets narrower and Chromium loads a smaller file at 1×. Your browser may choose differently or reuse a cached file. Check the <strong>WebP loaded</strong> caption above for your result.
+            A larger display or higher pixel density can lead to a wider file. Some browsers reuse a larger file from the cache. Choose Auto in the comparison above to see the file your browser loaded.
           </p>
         </section>
         <section aria-labelledby="webp-example-html" style={{ marginTop: 32 }}>
-          <h2 id="webp-example-html" style={pp.sectionTitle}>Use responsive WebP images with <code>srcset</code> and <code>sizes</code></h2>
+          <h2 tabIndex={-1} id="webp-example-html" style={pp.sectionTitle}>Use responsive WebP images with <code>srcset</code> and <code>sizes</code></h2>
           <p style={{ ...pp.projectBlurb, maxWidth: '65ch' }}>
             This example uses a card up to 400 pixels wide, with 20 pixels of space on each side on narrow screens. If you host the files yourself, replace the image URLs and adjust <code>sizes</code> to match your layout.
           </p>
@@ -155,10 +126,9 @@ export default function WebpExample({ onNavigate }: { onNavigate: AuroraNavigate
           <p style={{ ...pp.projectBlurb, maxWidth: '65ch' }}>
             The ZIP includes the original JPEG, all four WebPs, and a standalone demo. Unzip it and open <code>index.html</code> to try the example offline.
           </p>
-          <style>{'[data-prerender-route] .webp-copy-html { display: none; }'}</style>
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 14px', marginTop: 16 }}>
-            <a href="/webp-example/webp-me-daddy-example.zip" download style={ad.btnGhost}>Download example files <span aria-hidden="true">↓</span></a>
-            <button type="button" className="webp-copy-html" onClick={() => void copyHtml()} style={ad.btnGhost}>Copy HTML</button>
+            <a href="/webp-example/webp-me-daddy-example.zip" download className="example-download">Download example files <span aria-hidden="true">↓</span></a>
+            <button type="button" className="webp-copy-html press" onClick={() => void copyHtml()}>Copy HTML</button>
             <span role="status" style={{ color: TG_MUTED, fontSize: 14 }}>{copyStatus}</span>
           </div>
           <pre style={{ ...pp.projectCard, display: 'block', padding: 16, marginTop: 12, color: 'var(--ad-copy)', fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><code>{htmlSnippet}</code></pre>
@@ -166,8 +136,9 @@ export default function WebpExample({ onNavigate }: { onNavigate: AuroraNavigate
         <p style={{ ...pp.projectBlurb, marginTop: 24 }}>
           See how we used this page to <a href={buildPath('seo-audit-example')} className="underline underline-offset-4">test crawler access in the SEO audit</a>.
         </p>
-        <a href={buildProjectHref('webp-me-daddy-skill')} style={{ ...ad.btnGhost, marginTop: 24 }}><span aria-hidden="true">←</span> Back to Webp Me Daddy</a>
+        <a href={buildProjectHref('webp-me-daddy-skill')} className="example-return"><span aria-hidden="true">←</span> Back to Webp Me Daddy</a>
       </article>
+      <MoreFromLab page="webp-example" />
     </AuroraPage>
   );
 }

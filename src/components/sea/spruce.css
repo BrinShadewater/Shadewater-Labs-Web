@@ -1,0 +1,101 @@
+/* Spruce highlights for navigation, typography and controls. */
+.D {
+  --glass: #174b59;
+  --bevel: #0a303c;
+  --lamp: #85cade;
+  --ink: #0a1c1c;
+  --print: var(--glass);
+  --mark: var(--glass);
+  --spruce-light: #a0c2c9;
+  --spruce-paper: #aec6cb;
+  --spruce-grain: url('/sea/spruce-grain.svg');
+  --spruce-text: #f9fbf9;
+  --spruce-shadow: 0 3px 0 var(--bevel), 0 4px 3px #06192038, inset 0 0 0 1px #0d374291;
+  --selected: var(--spruce-paper);
+  --selected-text: var(--ink);
+  --selected-edge: #294a53;
+  --selected-inset: inset 0 1px 3px #0a303c30;
+  --selected-shadow: 0 0 0 1.5px var(--selected-edge), var(--selected-inset);
+  --accent-wash: #174b5910;
+  --accent-hover: #174b591e;
+  accent-color: var(--glass);
+}
+.D.night {
+  --print: var(--spruce-light);
+  --mark: #759da7;
+  --spruce-shadow: 0 3px 0 #0a222a, 0 4px 4px #05141d70, inset 0 0 0 1px #567681;
+  --selected: #143743;
+  --selected-text: color-mix(in srgb, var(--print), white 66%);
+  --selected-edge: var(--mark);
+  --selected-inset: inset 0 2px 3px #07181940;
+  --selected-shadow: 0 0 0 1.5px #0d2026, inset 0 0 0 1px #46636c, var(--selected-inset);
+  --accent-wash: #85cade0e;
+  --accent-hover: #85cade1f;
+  accent-color: var(--spruce-light);
+}
+
+.D .deck .mast svg path { stroke: var(--mark); }
+.D .deck .face { border-color: var(--glass); }
+.D.night .deck .face { border-color: color-mix(in srgb, var(--glass), var(--print) 43%); }
+.D .deck .spread :is(h1,small), .D .deck .detail { color: var(--print); }
+.D .deck .spread small::before { background: var(--mark); }
+.D .deck .bar { background: var(--spruce-paper); }
+.D.night .deck .bar { background: #234651; color: color-mix(in srgb, var(--print), white 55%); }
+.D .deck .dial i::before, .D .deck .key[aria-pressed=true] i {
+  background: var(--lamp);
+  box-shadow: 0 0 0 1px var(--bevel);
+}
+
+/* Keep a shallow lip on raised actions and use the same fine grain on
+   pressed keys. The base color works even with background images off. */
+.D .deck .go,
+.D .tabsbar a[aria-current],
+.D .sheet .press,
+.D .sheet .studio-examples a,
+.D .shot-viewer footer button[aria-pressed=false] {
+  background: var(--glass) var(--spruce-grain) 0 0 / 84px;
+  background-blend-mode: soft-light;
+  color: var(--spruce-text);
+  box-shadow: var(--spruce-shadow);
+}
+.D .deck .key[aria-pressed=true] {
+  background: var(--selected) var(--spruce-grain) 0 0 / 84px;
+  background-blend-mode: soft-light;
+  color: var(--selected-text);
+  box-shadow: var(--selected-shadow);
+}
+.D.night .tabsbar a[aria-current] {
+  box-shadow: inset 0 -3px var(--spruce-light), var(--spruce-shadow);
+}
+@media (hover: hover) {
+  .D .deck .go:hover,
+  .D .tabsbar a[aria-current]:hover,
+  .D .sheet .press:hover,
+  .D .sheet .studio-examples a:hover,
+  .D .shot-viewer footer button[aria-pressed=false]:hover {
+    background-color: #1e5663;
+  }
+}
+.D .deck .go:active,
+.D .tabsbar a[aria-current]:active,
+.D .sheet .press:active,
+.D .sheet .studio-examples a:active,
+.D .shot-viewer footer button[aria-pressed=false]:active {
+  transform: translateY(3px);
+  background-color: #133f4d;
+  box-shadow: 0 1px 0 var(--bevel), inset 0 1px 3px #081c2640;
+}
+.D .deck :focus-visible { outline-color: var(--print); }
+.D.night .deck :focus-visible { outline-color: var(--lamp); }
+@media (forced-colors: active) {
+  .D .deck .key[aria-pressed=true],
+  .D .deck .go,
+  .D .tabsbar a[aria-current],
+  .D .sheet .press,
+  .D .sheet .studio-examples a,
+  .D .shot-viewer footer button[aria-pressed] {
+    background-image: none;
+    outline: 1px solid ButtonText;
+  }
+  .D .deck :focus-visible { outline: 3px solid Highlight; }
+}

@@ -1,5 +1,5 @@
+import { SeaGlass } from './components/sea/SeaGlass';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { AD_NAV_MENU_MAX_WIDTH } from './components/aurora/chrome';
 import ShadewaterLabs from './pages/ShadewaterLabs';
 import Projects from './pages/Projects';
 import BrineSpace from './pages/BrineSpace';
@@ -32,15 +32,7 @@ export function renderRoute(page: string) {
   if (!Page) throw new Error(`No prerender component for ${page}`);
   return renderToStaticMarkup(
     <div data-prerender-route={page} data-motion="paused" className="relative min-h-screen flex flex-col">
-      <main className="flex-grow"><Page onNavigate={() => {}} /></main>
-      <noscript><style>{`
-        .ad-hamburger { display: none !important; }
-        @media (max-width: ${AD_NAV_MENU_MAX_WIDTH}px) {
-          html { --ad-nav-height: 0px; }
-          .ad-nav { position: relative; }
-          .ad-navLinks { display: flex !important; flex-direction: column; gap: 4px !important; }
-        }
-      `}</style></noscript>
+      <main className="flex-grow"><SeaGlass page={page}><Page onNavigate={() => {}} /></SeaGlass></main>
     </div>,
   );
 }

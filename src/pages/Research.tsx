@@ -1,4 +1,7 @@
+import { ReadingBar } from '@/components/sea/ReadingBar';
+import { ShotLink, ShotViewer } from '@/components/sea/ShotViewer';
 import { useState } from 'react';
+import { useGallery } from '@/components/sea/viewerHistory';
 import { AuroraPage, TG_MUTED, ad, pp, type AuroraNavigate } from '@/components/aurora/chrome';
 import { researchPaper } from '@/content/researchPaper';
 import { CONTACT_EMAIL } from '@/lib/routes';
@@ -85,7 +88,28 @@ const sourceNotes = [
   },
 ] as const;
 
+const sections = [
+  ['study-at-a-glance', 'Study at a glance'],
+  ['start-here', 'Start here'],
+  ['figure-1', 'Figure 1'],
+  ['key-terms', 'Key terms'],
+  ['what-would-change-our-minds', 'What would change our minds?'],
+  ['source-notes', 'Source notes'],
+  ['suggest-a-correction', 'Suggest a correction'],
+  ['cite-this-paper', 'Cite this paper'],
+] as const;
+
+const figures = [
+  { title: 'Study sequence', src: '/research/adhd-study-sequence.webp',
+    alt: 'Proposed study sequence. The team reviews pilot measurements without seeing the difference between groups, then finalizes the design or revises it before proceeding.' },
+  { title: 'Figure 1 · Task performance', src: '/research/adhd-v34-figure-1.jpg',
+    alt: 'Line chart showing three hypothetical changes in task performance against a 60-point requirement.' },
+  { title: 'Recovery example', src: '/research/adhd-recovery-example.webp',
+    alt: 'Hypothetical example. A bodily measure returns to its starting level in one hour for both people. Attention returns in one hour for one person and three hours for the other.' },
+];
+
 export default function Research({ onNavigate }: { onNavigate: AuroraNavigate }) {
+  const [figure, setFigure] = useGallery(figures);
   const [copyStatus, setCopyStatus] = useState('');
 
   const copyCitation = async () => {
@@ -108,25 +132,39 @@ export default function Research({ onNavigate }: { onNavigate: AuroraNavigate })
       title="Research"
       lede="Research from Shadewater Labs on how attention, effort, and daily functioning change from one day to the next in ADHD."
     >
+      <ReadingBar page="Research" sections={sections} startId="adhd" />
       <section aria-labelledby="adhd" style={pp.section}>
-        <article style={pp.projectCard}>
+        <article className="research-intro">
           <p style={{ ...pp.projectBlurb, margin: '0 0 10px' }}>Research perspective · ADHD</p>
-          <h2 id="adhd" style={{ margin: 0, color: '#fff', fontSize: 'clamp(1.5rem, 4vw, 2.25rem)', lineHeight: 1.15 }}>
+          <h2 id="adhd" style={{ margin: 0, color: 'inherit', fontSize: 'clamp(1.5rem, 4vw, 2.25rem)', lineHeight: 1.15 }}>
             {paperTitle}
           </h2>
           <p style={pp.projectBlurb}>{paperAuthor}</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 20px', marginTop: 20 }}>
-            <a href={paperPdf} style={ad.btnPrimary}>Read the paper (PDF)</a>
+            <a href={paperPdf} className="press">Read the paper (PDF)</a>
             <div style={{ color: TG_MUTED, fontSize: 14 }}>
-              <strong style={{ display: 'block', color: '#fff' }}>{paperEdition}</strong>
+              <strong style={{ display: 'block', color: 'inherit' }}>{paperEdition}</strong>
               <span><time dateTime={researchPaper.datePublished}>{paperDate}</time> · 188 pages · 10.2 MB</span>
-              <div>
+                <div className="paper-resources">
                 <a href="#source-notes" className="underline underline-offset-4">Source notes</a>
-                {' · '}
                 <a href={archivePdf} className="underline underline-offset-4">Archived v34 PDF</a>
               </div>
             </div>
           </div>
+          <figure className="research-study">
+            <ShotLink shot={figures[0]} label={'Enlarge ' + figures[0].title} open={() => setFigure(0)}>
+              <img src={figures[0].src} alt={figures[0].alt}
+                width={1458}
+                height={669}
+                loading="eager"
+                decoding="async"
+                style={pp.figureImage}
+              />
+            </ShotLink>
+            <figcaption style={{ marginTop: 10, color: TG_MUTED, fontSize: 14 }}>
+              <a href={`${paperPdf}#page=21`} className="underline underline-offset-4">Study sequence in the manuscript (Figure 30, PDF p. 21)</a>
+            </figcaption>
+          </figure>
           <p style={{ ...pp.projectBlurb, marginTop: 22 }}>
             Why might the same person find a task harder on one day than another? The paper proposes a way to measure changes in attention, effort, and daily functioning. It starts with a proposed sleep study in adults with ADHD and a comparison group.
           </p>
@@ -135,18 +173,9 @@ export default function Research({ onNavigate }: { onNavigate: AuroraNavigate })
           </p>
         </article>
         <nav aria-labelledby="research-contents" style={{ marginTop: 24 }}>
-          <h2 id="research-contents" style={{ margin: '0 0 12px', color: '#fff', fontSize: 18 }}>On this page</h2>
+          <h2 id="research-contents" style={{ margin: '0 0 12px', color: 'inherit', fontSize: 18 }}>On this page</h2>
           <ul role="list" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, listStyle: 'none', margin: 0, padding: 0 }}>
-            {[
-              ['study-at-a-glance', 'Study at a glance'],
-              ['start-here', 'Start here'],
-              ['figure-1', 'Figure 1'],
-              ['key-terms', 'Key terms'],
-              ['what-would-change-our-minds', 'What would change our minds?'],
-              ['source-notes', 'Source notes'],
-              ['suggest-a-correction', 'Suggest a correction'],
-              ['cite-this-paper', 'Cite this paper'],
-            ].map(([id, label]) => (
+            {sections.map(([id, label]) => (
               <li key={id}>
                 <a href={`#${id}`} style={{ ...ad.btnGhost, minHeight: 44, padding: '8px 13px', fontSize: 14 }}>{label}</a>
               </li>
@@ -154,7 +183,7 @@ export default function Research({ onNavigate }: { onNavigate: AuroraNavigate })
           </ul>
         </nav>
       </section>
-      <section id="study-at-a-glance" aria-labelledby="study-at-a-glance-heading" style={pp.section}>
+      <section id="study-at-a-glance" tabIndex={-1} aria-labelledby="study-at-a-glance-heading" style={pp.section}>
         <p style={{ ...pp.projectBlurb, margin: '0 0 10px' }}>Proposed research</p>
         <h2 id="study-at-a-glance-heading" style={{ ...pp.sectionTitle, margin: 0 }}>Study at a glance</h2>
         <ol style={{ ...pp.projectBlurb, paddingInlineStart: '1.5em', listStyle: 'decimal', display: 'grid', gap: 10 }}>
@@ -162,30 +191,16 @@ export default function Research({ onNavigate }: { onNavigate: AuroraNavigate })
           <li><strong>28-day study, if the pilot checks pass.</strong> Compare how missed targets on the attention test change after shorter nights in adults with ADHD and in the comparison group.</li>
         </ol>
         <p style={pp.projectBlurb}><strong>Optional deadline task.</strong> Track a recurring task participants already do and test whether estimated time to spare helps predict missed deadlines.</p>
-        <figure style={{ margin: '20px 0' }}>
-          <img
-            src="/research/adhd-study-sequence.webp"
-            alt="Proposed study sequence. The team reviews pilot measurements without seeing the difference between groups, then finalizes the design or revises it before proceeding."
-            width={1458}
-            height={669}
-            loading="lazy"
-            decoding="async"
-            style={pp.figureImage}
-          />
-          <figcaption style={{ marginTop: 10, color: TG_MUTED, fontSize: 14 }}>
-            <a href={`${paperPdf}#page=21`} className="underline underline-offset-4">Study sequence in the manuscript (Figure 30, PDF p. 21)</a>
-          </figcaption>
-        </figure>
         <a href={`${paperPdf}#page=130`} className="underline underline-offset-4">Read the pilot methods (Appendix L, PDF p. 130)</a>
       </section>
-      <section id="start-here" aria-labelledby="start-here-heading" style={pp.section}>
+      <section id="start-here" tabIndex={-1} aria-labelledby="start-here-heading" style={pp.section}>
         <h2 id="start-here-heading" style={{ ...pp.sectionTitle, margin: 0 }}>Start here</h2>
         <p style={pp.projectBlurb}>Start with the example, then follow the evidence and the proposed study. These page numbers match the November PDF.</p>
         <ul role="list" style={{ listStyle: 'none', padding: 0, margin: '20px 0 0' }}>
           {readingGuide.map((entry) => (
             <li key={entry.page} style={{ padding: '18px 0', borderTop: 'var(--ad-card-border)' }}>
               <p style={{ margin: '0 0 6px', color: TG_MUTED, fontSize: 14 }}>{entry.label}</p>
-              <h3 style={{ margin: 0, color: '#fff', fontSize: 20 }}>
+              <h3 style={{ margin: 0, color: 'inherit', fontSize: 20 }}>
                 <a href={`${paperPdf}#page=${entry.page}`} className="underline underline-offset-4">
                   {entry.title} <span style={{ color: TG_MUTED, fontSize: 15 }}>(PDF, p. {entry.page})</span>
                 </a>
@@ -198,18 +213,18 @@ export default function Research({ onNavigate }: { onNavigate: AuroraNavigate })
           ))}
         </ul>
       </section>
-      <section id="figure-1" aria-labelledby="figure-1-heading" style={pp.section}>
+      <section id="figure-1" tabIndex={-1} aria-labelledby="figure-1-heading" style={pp.section}>
         <h2 id="figure-1-heading" style={{ ...pp.sectionTitle, margin: 0 }}>Figure 1. The same drop can have different effects</h2>
         <figure style={{ margin: '20px 0 0' }}>
-          <img
-            src="/research/adhd-v34-figure-1.jpg"
-            alt="Line chart showing three hypothetical changes in task performance against a 60-point requirement."
-            width={2025}
-            height={1181}
-            loading="lazy"
-            decoding="async"
-            style={pp.figureImage}
-          />
+          <ShotLink shot={figures[1]} label={'Enlarge ' + figures[1].title} open={() => setFigure(1)}>
+            <img src={figures[1].src} alt={figures[1].alt}
+              width={2025}
+              height={1181}
+              loading="lazy"
+              decoding="async"
+              style={pp.figureImage}
+            />
+          </ShotLink>
           <figcaption style={{ marginTop: 10, color: TG_MUTED, fontSize: 14 }}>
             Hypothetical values for illustration. A, B, and C do not represent diagnostic groups.{' '}
             <a href={`${paperPdf}#page=10`} className="underline underline-offset-4">View Figure 1 in the paper (PDF, p. 10)</a>
@@ -219,7 +234,7 @@ export default function Research({ onNavigate }: { onNavigate: AuroraNavigate })
           The task requires 60 points. A and B both lose 10 points, but A goes from 85 to 75 and still meets the requirement, while B goes from 65 to 55 and falls below it. C starts at 65, just like B, but drops to 45. B had less room to lose points than A, while C’s score was more sensitive to the same change.
         </p>
       </section>
-      <section id="key-terms" aria-labelledby="key-terms-heading" style={pp.section}>
+      <section id="key-terms" tabIndex={-1} aria-labelledby="key-terms-heading" style={pp.section}>
         <h2 id="key-terms-heading" style={{ ...pp.sectionTitle, margin: 0 }}>Key terms</h2>
         <dl style={{ ...pp.projectBlurb, display: 'grid', gap: 14 }}>
           {[
@@ -229,21 +244,21 @@ export default function Research({ onNavigate }: { onNavigate: AuroraNavigate })
             ['Recovery', 'This describes how a measured outcome returns toward a defined level after a disturbance.'],
           ].map(([term, definition]) => (
             <div key={term}>
-              <dt style={{ fontWeight: 700, color: '#fff' }}>{term}</dt>
+              <dt style={{ fontWeight: 700, color: 'inherit' }}>{term}</dt>
               <dd style={{ margin: 0 }}>{definition}</dd>
             </div>
           ))}
         </dl>
         <figure style={{ margin: '20px 0' }}>
-          <img
-            src="/research/adhd-recovery-example.webp"
-            alt="Hypothetical example. A bodily measure returns to its starting level in one hour for both people. Attention returns in one hour for one person and three hours for the other."
-            width={1540}
-            height={902}
-            loading="lazy"
-            decoding="async"
-            style={pp.figureImage}
-          />
+          <ShotLink shot={figures[2]} label={'Enlarge ' + figures[2].title} open={() => setFigure(2)}>
+            <img src={figures[2].src} alt={figures[2].alt}
+              width={1540}
+              height={902}
+              loading="lazy"
+              decoding="async"
+              style={pp.figureImage}
+            />
+          </ShotLink>
           <figcaption style={{ marginTop: 10, color: TG_MUTED, fontSize: 14 }}>
             The chart uses invented times to show how attention and a bodily measure could recover at different rates.{' '}
             <a href={`${paperPdf}#page=12`} className="underline underline-offset-4">Read the worked example (PDF, p. 12)</a>
@@ -251,7 +266,7 @@ export default function Research({ onNavigate }: { onNavigate: AuroraNavigate })
         </figure>
         <a href={`${paperPdf}#page=102`} className="underline underline-offset-4">Read the full glossary (PDF, p. 102)</a>
       </section>
-      <section id="what-would-change-our-minds" aria-labelledby="what-would-change-our-minds-heading" style={pp.section}>
+      <section id="what-would-change-our-minds" tabIndex={-1} aria-labelledby="what-would-change-our-minds-heading" style={pp.section}>
         <h2 id="what-would-change-our-minds-heading" style={{ ...pp.sectionTitle, margin: 0 }}>What would change our minds?</h2>
         <ul style={{ ...pp.projectBlurb, listStyle: 'disc', paddingInlineStart: '1.25em', display: 'grid', gap: 14 }}>
           <li>
@@ -267,14 +282,14 @@ export default function Research({ onNavigate }: { onNavigate: AuroraNavigate })
           </li>
         </ul>
       </section>
-      <section id="source-notes" aria-labelledby="source-notes-heading" style={pp.section}>
+      <section id="source-notes" tabIndex={-1} aria-labelledby="source-notes-heading" style={pp.section}>
         <h2 id="source-notes-heading" style={{ ...pp.sectionTitle, margin: 0 }}>Source notes</h2>
         <p style={pp.projectBlurb}>Appendix I records which sources were checked and where questions remain. Read these journal notices alongside the studies.</p>
         <a href={`${paperPdf}#page=120`} className="underline underline-offset-4">Read the source audit (PDF, p. 120)</a>
         <ul role="list" style={{ listStyle: 'none', padding: 0, margin: '20px 0 0' }}>
           {sourceNotes.map(({ reference, title, page, note, notice, url }) => (
             <li key={reference} style={{ padding: '16px 0', borderTop: 'var(--ad-card-border)' }}>
-              <h3 style={{ margin: 0, color: '#fff', fontSize: 18 }}>{title}</h3>
+              <h3 style={{ margin: 0, color: 'inherit', fontSize: 18 }}>{title}</h3>
               <p style={{ ...pp.projectBlurb, margin: '8px 0' }}>{note}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', fontSize: 15 }}>
                 <a href={url} className="underline underline-offset-4" aria-label={`${notice} for ${title}`}>{notice}</a>
@@ -284,25 +299,25 @@ export default function Research({ onNavigate }: { onNavigate: AuroraNavigate })
           ))}
         </ul>
       </section>
-      <section id="suggest-a-correction" aria-labelledby="suggest-a-correction-heading" style={pp.section}>
+      <section id="suggest-a-correction" tabIndex={-1} aria-labelledby="suggest-a-correction-heading" style={pp.section}>
         <h2 id="suggest-a-correction-heading" style={{ ...pp.sectionTitle, margin: 0 }}>Suggest a correction</h2>
         <p style={pp.projectBlurb}>
           Include the edition, PDF page or reference number, what needs correcting, and a source link if you have one.
         </p>
         <a href={correctionEmail} style={{ ...ad.btnGhost, marginTop: 16 }}>Email a correction</a>
       </section>
-      <section id="cite-this-paper" aria-labelledby="cite-this-paper-heading" style={pp.section}>
+      <section id="cite-this-paper" tabIndex={-1} aria-labelledby="cite-this-paper-heading" style={pp.section}>
         <h2 id="cite-this-paper-heading" style={{ ...pp.sectionTitle, margin: 0 }}>Cite this paper</h2>
         <p style={{ ...pp.projectBlurb, overflowWrap: 'anywhere', userSelect: 'text' }}>
           {citationDetails}{' '}
           <a href={paperUrl} className="underline underline-offset-4">{paperUrl}</a>
         </p>
-        <style>{'[data-prerender-route] .research-copy-citation { display: none !important; }'}</style>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 14px', marginTop: 16 }}>
           <button type="button" className="research-copy-citation" onClick={() => void copyCitation()} style={ad.btnGhost}>Copy citation</button>
           <span role="status" style={{ color: TG_MUTED, fontSize: 14 }}>{copyStatus}</span>
         </div>
       </section>
+      <ShotViewer figures shots={figures} index={figure} select={setFigure} />
     </AuroraPage>
   );
 }

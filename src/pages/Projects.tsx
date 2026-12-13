@@ -1,260 +1,263 @@
-import CurrentProjects, { PlayableProjects } from '@/components/CurrentProjects';
-import { CaseStudyCard } from '@/components/CaseStudyCard';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { brineSpaceAssetCase, futureproofCase } from '@/content/currentProjects';
-import { seoAuditExample } from '@/content/seoAuditExample';
-import { openSourceReleases } from '@/content/openSource';
+import { AuroraPage, type AuroraNavigate } from '@/components/aurora/chrome';
 import { ToolRelease } from '@/components/ToolRelease';
+import { Folders, FolderLink, type Folder } from '@/components/sea/Folders';
+import { brineSpace, brineSpaceAssetCase, currentProjects, fishMail, futureproofCase, futureproofCompanion } from '@/content/currentProjects';
+import { seoAuditExample } from '@/content/seoAuditExample';
+import { openSourceReleases, releaseLinks, thumbSrcSet, type OpenSourceRelease } from '@/content/openSource';
 import { webpExample } from '@/content/webpExample';
 import { buildPath, buildProjectHref, CASE_STUDIES_SECTION_ID, OPEN_SOURCE_SECTION_ID } from '@/lib/routes';
-import {
-  AuroraPage,
-  TG_MUTED,
-  ad,
-  pp,
-} from '@/components/aurora/chrome';
-import type { AuroraNavigate } from '@/components/aurora/chrome';
 
-interface ProjectsProps {
-  onNavigate: AuroraNavigate;
+const studies = [
+  { ...brineSpaceAssetCase, slug: 'game-asset-pipeline', label: 'Read the asset case study' },
+  { ...futureproofCase, slug: futureproofCompanion.id, label: 'Read the festival story' },
+  { page: 'webp-example', title: webpExample.title, description: webpExample.description, slug: 'webp-me-daddy-skill', label: 'See a real example' },
+  { ...seoAuditExample, slug: 'shadewater-seo-skill', label: 'See a sample audit' },
+];
+const filters = ['all', ...Array.from(new Set(openSourceReleases.flatMap(release => release.categories))).sort()];
+
+function releaseFolder(release: OpenSourceRelease): Folder {
+  const { id, name, summary, thumb, thumbAlt, licence, language, categories, repo, guide, url, task, version } = release;
+  const links = releaseLinks(release);
+  const study = studies.find(entry => entry.slug === id);
+  const github = { href: url, label: 'View on GitHub' };
+  return {
+    id, name, summary,
+    keywords: ['open source', repo, language, licence, task, version, study?.title, ...categories].join(' '),
+    plate: id === 'webp-me-daddy-skill' ? 2 : undefined,
+    image: thumb ? { src: '/' + thumb + '.webp', srcSet: thumbSrcSet(thumb), alt: thumbAlt || name + ' preview' } : undefined,
+    action: study ? { href: buildPath(study.page), label: study.page === brineSpaceAssetCase.page ? 'Read case study' : 'View example' } : github,
+    extras: <div className="meta">
+      <span>{language} {release.demo.python} · {licence} licence</span>
+      <a href={links.zip}>Download ZIP {version}</a>
+      {study && <FolderLink action={github} />}
+      <FolderLink action={{ href: links.guide, label: guide.label }} />
+      <a href={'#' + id}>Release notes &amp; demo</a>
+    </div>,
+  };
 }
 
-const jumpLinkStyle = { ...ad.btnGhost, padding: '9px 13px', fontSize: 14 };
-const filters = ['all', ...Array.from(new Set(openSourceReleases.flatMap((release) => release.categories))).sort()];
-function applyCategory(url: URL, filter: string) {
-  if (filter === 'all') url.searchParams.delete('category');
-  else url.searchParams.set('category', filter);
+// Keep every new release discoverable even when it has no custom preview.
+const featured = ['webp-me-daddy-skill', 'shadewater-seo-skill'];
+const order = (id: string) => featured.includes(id) ? featured.indexOf(id) : featured.length;
+const prototypes = currentProjects.filter(p => p.id !== futureproofCompanion.id);
+const projects: Folder[] = [
+  {
+    ...brineSpace, plate: 0, keywords: 'game underwater survival',
+    action: { href: buildPath('brinespace'), label: 'Open project' },
+  },
+  {
+    ...fishMail, plate: 1, keywords: fishMail.category, action: fishMail.link,
+    extras: <div className="meta"><a href={buildPath('futureproof')} data-project-click="read-case-study">Preview FishMail →</a></div>,
+  },
+  {
+    ...futureproofCompanion, keywords: futureproofCompanion.category,
+    action: { href: buildPath(futureproofCase.page), label: 'Open project', clickAction: 'read-case-study' },
+  },
+  ...openSourceReleases.map(releaseFolder).sort((a, b) => order(a.id) - order(b.id)),
+  ...prototypes.map(p => ({
+    ...p, keywords: p.category, extras: <p>{p.detail}</p>,
+    fallback: p.id === 'eink-device' && <div className="hardware"><span>E-ink</span><span>ESP32</span></div>,
+  })),
+];
+
+function categoryURL(url: URL, category: string) {
+  if (category === 'all') url.searchParams.delete('category');
+  else url.searchParams.set('category', category);
   url.hash = OPEN_SOURCE_SECTION_ID;
   return url;
 }
 
-export default function Projects({ onNavigate }: ProjectsProps) {
+function ShareLink({ path, name }: { path: string; name?: string }) {
+  const [feedback, setFeedback] = useState<'copied' | 'manual' | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const href = typeof window === 'undefined' ? path : new URL(path, window.location.origin).href;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(href);
+      setFeedback('copied');
+    } catch {
+      setFeedback('manual');
+    }
+  }
+  useLayoutEffect(() => {
+    if (feedback === 'manual' && document.activeElement === trigger.current) input.current?.focus();
+  }, [feedback]);
+  return (
+    <div className="folder-copy">
+      <button type="button" ref={trigger} aria-label={name ? 'Copy link to ' + name : undefined} onClick={event => {
+        event.currentTarget.focus({ preventScroll: true });
+        void copy();
+      }}>
+        {feedback === 'copied' ? 'Link copied' : name ? 'Copy link' : 'Copy this view'}
+      </button>
+      <span className="sr-only" role="status">{feedback === 'copied' && 'Link copied.'}</span>
+      {feedback === 'manual' && <label>Select the link and use your device’s Copy command.
+        <input type="url" readOnly ref={input} value={href} aria-label={name ? 'Project URL for ' + name : 'Filtered tools URL'}
+               onFocus={event => event.currentTarget.select()} />
+      </label>}
+    </div>
+  );
+}
 
-  const [activeFilter, setActiveFilter] = useState('all');
-  const [linkedSlug, setLinkedSlug] = useState<string | null>(null);
-  const [shareFeedback, setShareFeedback] = useState<{
-    key: string;
-    manualUrl?: string;
-    trigger?: HTMLButtonElement;
-  } | null>(null);
-  const manualCopyInput = useRef<HTMLInputElement>(null);
-  const copyRequestId = useRef(0);
+function ProjectIndex() {
+  const index = useRef<HTMLDetailsElement>(null);
+  const [category, setCategory] = useState('all');
+  const [target, setTarget] = useState('');
 
   useLayoutEffect(() => {
-    const followLocation = () => {
+    let restore = 0;
+    function follow() {
+      cancelAnimationFrame(restore);
       const slug = window.location.hash.slice(1);
-      const release = openSourceReleases.find((item) => item.id === slug);
-      const category = new URLSearchParams(window.location.search).get('category');
-      const filter = category && filters.includes(category) ? category : 'all';
-      // An exact card link takes precedence over a filter that would hide it.
-      setActiveFilter(release && !release.categories.includes(filter) ? 'all' : filter);
-      setLinkedSlug(release?.id ?? null);
-      if (slug === OPEN_SOURCE_SECTION_ID || slug === CASE_STUDIES_SECTION_ID) {
-        // Restore the target after React replaces the prerendered section.
-        const section = document.getElementById(slug);
-        section?.focus({ preventScroll: true });
-        section?.scrollIntoView({ block: 'start' });
+      const release = openSourceReleases.find(r => r.id === slug);
+      const params = new URLSearchParams(window.location.search);
+      const requested = params.get('category') || 'all';
+      const filter = filters.includes(requested) && (!release || release.categories.includes(requested)) ? requested : 'all';
+      // A task can lead outside the current filter. Keep Back on the filtered
+      // view, but don't carry a conflicting category into a case-study return.
+      if (release && filter !== requested) {
+        const url = new URL(location.href);
+        url.searchParams.delete('category');
+        history.replaceState(history.state, '', url);
       }
-    };
-
-    followLocation();
-    window.addEventListener('popstate', followLocation);
-    window.addEventListener('hashchange', followLocation);
+      setCategory(filter);
+      const source = history.state?.indexSource;
+      const section = source ? document.getElementById(source.section) : null;
+      if (section && index.current?.contains(section)) {
+        index.current.open = true;
+        setTarget('');
+        // Wait for the filter to render and native Back to restore scrolling.
+        restore = requestAnimationFrame(() => {
+          if (history.state?.indexSource?.detail !== source.detail) return;
+          const link = Array.from(section.querySelectorAll<HTMLAnchorElement>('a[href]'))
+            .find(a => a.origin === location.origin && a.pathname === source.detail);
+          const anchor = link ?? section;
+          anchor.focus({ preventScroll: true });
+          anchor.scrollIntoView({ block: 'center', behavior: 'instant' });
+          history.replaceState({ ...history.state, indexSource: undefined }, '');
+        });
+        return;
+      }
+      const id = slug || (filter === 'all' || params.has('item') ? '' : OPEN_SOURCE_SECTION_ID);
+      if (id && index.current && (release || index.current.contains(document.getElementById(id)))) {
+        index.current.open = true;
+        setTarget(id);
+      } else setTarget('');
+    }
+    follow();
+    window.addEventListener('popstate', follow);
+    window.addEventListener('hashchange', follow);
     return () => {
-      window.removeEventListener('popstate', followLocation);
-      window.removeEventListener('hashchange', followLocation);
+      cancelAnimationFrame(restore);
+      window.removeEventListener('popstate', follow);
+      window.removeEventListener('hashchange', follow);
     };
   }, []);
 
   useLayoutEffect(() => {
-    if (!linkedSlug) return;
-    const card = document.getElementById(linkedSlug);
-    card?.focus({ preventScroll: true });
-    card?.scrollIntoView({ block: 'start' });
-  }, [linkedSlug]);
+    if (!target) return;
+    const el = document.getElementById(target);
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView({ block: 'start' });
+  }, [target]);
 
-  useLayoutEffect(() => {
-    if (shareFeedback?.manualUrl && document.activeElement === shareFeedback.trigger) {
-      manualCopyInput.current?.focus();
-    }
-  }, [shareFeedback]);
+  function filter(next: string) {
+    if (next === category) return;
+    // Filtering the index leaves the visitor's separate folder selection intact.
+    // The copy action below still shares just the category and section.
+    window.history.pushState(window.history.state, '', categoryURL(new URL(window.location.href), next));
+    setCategory(next);
+    setTarget('');
+  }
 
-  const copyLink = async (key: string, url: URL, trigger: HTMLButtonElement) => {
-    const requestId = ++copyRequestId.current;
-    try {
-      await navigator.clipboard.writeText(url.href);
-      if (requestId === copyRequestId.current) setShareFeedback({ key });
-    } catch {
-      if (requestId === copyRequestId.current) setShareFeedback({ key, manualUrl: url.href, trigger });
-    }
-  };
-
-  const manualCopy = (url: string, helpId: string, label: string) => (
-    <div style={{ position: 'relative', marginTop: 8, width: '100%' }}>
-      <p id={helpId} style={{ color: TG_MUTED, fontSize: 13, marginBottom: 6 }}>
-        Automatic copying is unavailable. Select the link and use your device’s Copy command.
-      </p>
-      <input
-        ref={manualCopyInput}
-        type="url"
-        aria-label={label}
-        aria-describedby={helpId}
-        readOnly
-        value={url}
-        onFocus={(event) => event.currentTarget.select()}
-        style={{ width: '100%', padding: 8, border: '1px solid currentColor', borderRadius: 6, fontSize: 14 }}
-      />
-    </div>
-  );
-
-  const selectFilter = (filter: string) => {
-    if (filter === activeFilter) return;
-    const url = applyCategory(new URL(window.location.href), filter);
-    window.history.pushState({}, '', url);
-    setActiveFilter(filter);
-    setLinkedSlug(null);
-  };
-
-  const visibleCards =
-    activeFilter === 'all' ? openSourceReleases : openSourceReleases.filter((p) => p.categories.includes(activeFilter));
-
-  const resultCount = visibleCards.length;
-  const filterLabel = activeFilter === 'seo' ? 'SEO' : activeFilter;
-  const viewCopyKey = `view:${activeFilter}`;
-  const viewCopied = shareFeedback?.key === viewCopyKey && !shareFeedback.manualUrl;
-
-  const copyViewLink = (trigger: HTMLButtonElement) => {
-    const url = applyCategory(new URL(buildPath('projects'), window.location.origin), activeFilter);
-    void copyLink(viewCopyKey, url, trigger);
-  };
-
+  const visible = openSourceReleases.filter(release => category === 'all' || release.categories.includes(category));
+  const path = buildPath('projects') + (category === 'all' ? '' : '?category=' + encodeURIComponent(category)) + '#' + OPEN_SOURCE_SECTION_ID;
   return (
-    <AuroraPage
-      active="projects"
-      theme="ocean"
-      onNavigate={onNavigate}
-      sectionLabel="Projects"
-      eyebrow="CATALOG"
-      title="Projects from the lab."
-      lede="Play a demo, read a case study, browse open-source tools, or explore prototypes and handoffs."
-    >
-      <nav aria-label="On this page" style={{ ...pp.section, paddingTop: 16, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <a href="#play-and-explore" style={jumpLinkStyle}>Play &amp; explore</a>
-        <a href={`#${CASE_STUDIES_SECTION_ID}`} style={jumpLinkStyle}>Case studies &amp; examples</a>
-        <a href={`#${OPEN_SOURCE_SECTION_ID}`} style={jumpLinkStyle}>Open-source tools</a>
-        <a href="#current-projects" style={jumpLinkStyle}>Prototypes &amp; handoffs</a>
+    <details ref={index} className="project-index" open={typeof window === 'undefined' || undefined}>
+      <summary>Full project index<span className="filter-label"> &amp; tool filters</span></summary>
+      <p>Projects from the lab. Play a demo, read a case study, browse open-source tools, or explore prototypes and handoffs.</p>
+      <nav className="index-links" aria-label="On this page">
+        <a href="#play-and-explore">Play &amp; explore</a>
+        <a href={'#' + CASE_STUDIES_SECTION_ID}>Case studies &amp; examples</a>
+        <a href={'#' + OPEN_SOURCE_SECTION_ID}>Open-source tools</a>
+        <a href="#current-projects">Prototypes &amp; handoffs</a>
       </nav>
-      <PlayableProjects />
-      <section id={CASE_STUDIES_SECTION_ID} tabIndex={-1} style={pp.section} aria-labelledby="case-studies-heading">
-        <h2 id="case-studies-heading" style={pp.sectionTitle}>Case studies &amp; examples</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 390px), 1fr))', gap: 'var(--ad-grid-gap)', marginTop: 16 }}>
-          <CaseStudyCard study={brineSpaceAssetCase} />
-          <CaseStudyCard study={futureproofCase} clickAction="read-case-study" />
-          <CaseStudyCard
-            study={{ page: 'webp-example', title: 'Webp Me Daddy', description: webpExample.description, image: webpExample.preview }}
-            linkLabel="See the example"
-          />
-          <CaseStudyCard study={seoAuditExample} linkLabel="See a sample audit" />
-        </div>
+      <section tabIndex={-1} id="play-and-explore" aria-labelledby="play-and-explore-heading">
+        <h2 id="play-and-explore-heading">Play &amp; explore</h2>
+        {[brineSpace, fishMail].map(item => (
+          <article key={item.id} tabIndex={-1} id={item.id} className="reference" aria-labelledby={item.id + '-heading'}>
+            <h3 id={item.id + '-heading'}>{item.name}</h3>
+            <div><p>{item.summary}</p><p>{item.detail}</p>
+              <div className="index-links">
+                {item.id === brineSpace.id ? <>
+                  <a href={item.url} data-project-click="play-brinespace">Download BrineSpace ↗</a>
+                  <a href={buildPath('brinespace')}>Project details →</a>
+                </> : <>
+                  <FolderLink action={item.link} />
+                  <a href={buildPath('futureproof')} data-project-click="read-case-study">Read the case study →</a>
+                </>}
+              </div>
+            </div>
+          </article>
+        ))}
       </section>
-      <section id={OPEN_SOURCE_SECTION_ID} tabIndex={-1} style={pp.section} aria-labelledby="open-source-heading">
-        <style>{`
-          .pp-projectsGrid { grid-template-columns: minmax(0, 1fr); }
-          .pp-taskLinks { display: flex; flex-wrap: wrap; gap: 8px; }
-          .pp-releaseCard:focus-visible, .pp-releaseCard:target {
-            outline: 2px solid var(--ocean-accent);
-            outline-offset: 3px;
-          }
-          [data-prerender-route] .pp-copyProjectLink, [data-prerender-route] .pp-toolbar { display: none !important; }
-          @media (max-width: 639px) {
-            .pp-taskLinks { display: grid; grid-template-columns: 1fr 1fr; }
-            .pp-taskLinks a { justify-content: space-between; padding-inline: 9px !important; }
-          }
-          @media (min-width: 640px) {
-            .pp-projectsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          }
-          @media (min-width: 1024px) {
-            .pp-projectsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-          }
-          @media (max-width: 768px) {
-            .pp-toolbar { flex-direction: column !important; align-items: flex-start !important; }
-          }
-        `}</style>
-        <h2 id="open-source-heading" style={pp.sectionTitle}>Open-source tools</h2>
-        <nav aria-labelledby="tool-tasks-heading" style={{ margin: '0 0 16px' }}>
-          <h3 id="tool-tasks-heading" style={{ color: 'var(--ad-copy)', fontSize: 16, fontWeight: 650, marginBottom: 8 }}>
-            Choose a tool by task
-          </h3>
-          <div className="pp-taskLinks">
+      <section tabIndex={-1} id={CASE_STUDIES_SECTION_ID} aria-labelledby="case-studies-heading">
+        <h2 id="case-studies-heading">Case studies &amp; examples</h2>
+        {studies.map(study => <article key={study.page} className="reference">
+          <h3>{study.title}</h3>
+          <div><p>{study.description}</p>
+            <a href={buildPath(study.page)} data-project-click={study.page === 'futureproof' ? 'read-case-study' : undefined}>{study.label} →</a>
+          </div>
+        </article>)}
+      </section>
+      <section tabIndex={-1} id={OPEN_SOURCE_SECTION_ID} aria-labelledby="open-source-heading">
+        <h2 id="open-source-heading">Open-source tools</h2>
+        <nav aria-labelledby="tool-tasks-heading" className="tool-tasks">
+          <h3 id="tool-tasks-heading">Choose a tool by task</h3>
+          <div className="index-links">
             {openSourceReleases.map(({ id, task }) => (
-              <a key={id} href={`#${id}`} style={jumpLinkStyle}>
-                {task} <span aria-hidden="true">↓</span>
-              </a>
+              <a key={id} href={'#' + id}>{task} <span aria-hidden="true">↓</span></a>
             ))}
           </div>
         </nav>
-        <div style={pp.toolbar} className="pp-toolbar">
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px' }}>
-            <p role="status" aria-atomic="true" style={{ ...pp.toolbarChip, margin: 0 }}>
-              {resultCount} {resultCount === 1 ? 'tool' : 'tools'} shown
-              <span className="sr-only">
-                {activeFilter === 'all' ? ' across all categories.' : ` for ${filterLabel}.`}
-              </span>
-            </p>
-            <button
-              type="button"
-              className="pp-copyProjectLink"
-              onClick={(event) => copyViewLink(event.currentTarget)}
-              style={{ ...pp.filterPill, fontWeight: 500 }}
-            >
-              {viewCopied ? 'Link copied' : 'Copy this view'}
-            </button>
-          </div>
-          <div role="group" aria-label="Filter open-source tools" style={pp.toolbarFilters}>
-            {filters.map((f) => (
-              <button
-                key={f}
-                type="button"
-                aria-pressed={activeFilter === f}
-                aria-controls="open-source-results"
-                onClick={() => selectFilter(f)}
-                style={{
-                  ...pp.filterPill,
-                  ...(activeFilter === f ? pp.filterActive : null),
-                  userSelect: 'none',
-                }}
-              >
-                {f}
-              </button>
-            ))}
-          </div>
-          {shareFeedback?.key === viewCopyKey && shareFeedback.manualUrl && manualCopy(shareFeedback.manualUrl, 'view-copy-help', 'Filtered tools URL')}
+        <div role="group" aria-label="Filter open-source tools" className="index-filters">
+          {filters.map(f => <button type="button" key={f} aria-pressed={category === f} aria-controls="open-source-results"
+                                   onClick={() => filter(f)}>{f}</button>)}
         </div>
-
-        <p className="sr-only" role="status">
-          {viewCopied ? 'Link copied.' : shareFeedback && !shareFeedback.manualUrl && !shareFeedback.key.startsWith('view:') && 'Project link copied.'}
-        </p>
-        <div id="open-source-results" style={{ ...pp.projectsGrid, rowGap: 0 }} className="pp-projectsGrid">
-          {visibleCards.map((tool) => (
-            <ToolRelease
-              key={tool.id}
-              tool={tool}
-              share={<>
-                <button
-                  type="button"
-                  className="pp-copyProjectLink"
-                  aria-label={`Copy link to ${tool.name}`}
-                  onClick={(event) => void copyLink(tool.id, new URL(buildProjectHref(tool.id), window.location.origin), event.currentTarget)}
-                >
-                  Copy link {shareFeedback?.key === tool.id && !shareFeedback.manualUrl && <span aria-hidden="true">✓</span>}
-                </button>
-                {shareFeedback?.key === tool.id && shareFeedback.manualUrl && manualCopy(shareFeedback.manualUrl, `${tool.id}-copy-help`, `Project URL for ${tool.name}`)}
-              </>}
-            />
-          ))}
+        <div className="index-links index-results">
+          <span role="status">{visible.length} {visible.length === 1 ? 'tool' : 'tools'} shown</span>
+          <ShareLink key={path} path={path} />
+        </div>
+        <div id="open-source-results">
+          {visible.map(tool => <ToolRelease key={tool.id} tool={tool}
+            share={<ShareLink name={tool.name} path={buildProjectHref(tool.id)} />} />)}
         </div>
       </section>
-      <CurrentProjects showCaseStudy />
+      <section id="current-projects" tabIndex={-1} aria-labelledby="current-projects-heading">
+        <h2 id="current-projects-heading">Prototypes &amp; handoffs</h2>
+        {currentProjects.map(project => (
+          <article key={project.id} id={project.id} tabIndex={-1} className="reference" aria-labelledby={project.id + '-heading'}>
+            <div><h3 id={project.id + '-heading'}>{project.name}</h3><p>{project.status}</p></div>
+            <div>
+              <p>{project.summary}</p><p>{project.detail}</p>
+              {'link' in project && <div className="index-links"><FolderLink action={project.link} />
+                <a href={buildPath('futureproof')} data-project-click="read-case-study">Read the case study →</a></div>}
+            </div>
+          </article>
+        ))}
+      </section>
+    </details>
+  );
+}
+
+export default function Projects({ onNavigate }: { onNavigate: AuroraNavigate }) {
+  return (
+    <AuroraPage active="projects" theme="ocean" onNavigate={onNavigate}
+                sectionLabel="Projects" eyebrow="" title="Projects" lede="">
+      <Folders title="Projects" items={projects} />
+      <ProjectIndex />
     </AuroraPage>
   );
 }

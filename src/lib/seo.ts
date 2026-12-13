@@ -168,7 +168,7 @@ export function getSeoConfig(page: string, _noteId = '', _site: SiteKey = 'labs'
       return {
         title: `Games & Open-Source Tools | ${ORGANIZATION_NAME}`,
         description:
-          'Play BrineSpace and FishMail, find open-source tools for WebP conversion, game assets and SEO audits, and read how the projects were built.',
+          'Download BrineSpace, try FishMail, find open-source tools for WebP conversion, game assets and SEO audits, and read how the projects were built.',
         canonical: buildCanonicalUrl('projects', undefined, 'labs'),
         ...labsShareCard,
         siteName: ORGANIZATION_NAME,
@@ -306,7 +306,7 @@ export function getSeoConfig(page: string, _noteId = '', _site: SiteKey = 'labs'
       return {
         title: `Toolkit | ${ORGANIZATION_NAME}`,
         description:
-          'Third-party tools actually used at Shadewater Labs, what each one is reached for, and where it falls short.',
+          'Compare WebP exports, explore BrineSpace room art and check crawler access. See the tools Shadewater Labs uses to build and publish its projects.',
         canonical: buildCanonicalUrl('toolkit', undefined, 'labs'),
         ...labsShareImage,
         siteName: ORGANIZATION_NAME,
@@ -381,7 +381,7 @@ export function getSeoConfig(page: string, _noteId = '', _site: SiteKey = 'labs'
       return {
         title: `About | ${ORGANIZATION_NAME}`,
         description:
-          'Shadewater Labs is run by Brin Shadewater, a Vancouver-based filmmaker and creative technologist working across film production, AI tooling, and interactive media.',
+          'Alex Yesilcimen, known online as Brin Shadewater, is a Vancouver filmmaker, creative technologist and founder of Shadewater Labs.',
         canonical: buildCanonicalUrl('about', undefined, 'labs'),
         ...labsShareImage,
         siteName: ORGANIZATION_NAME,

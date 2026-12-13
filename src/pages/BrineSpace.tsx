@@ -1,5 +1,9 @@
-import { useEffect } from 'react';
-import { ADFooter, ADNav, ad, type AuroraNavigate } from '@/components/aurora/chrome';
+import { MoreFromLab } from '@/components/CaseStudyCard';
+import { ReadingBar } from '@/components/sea/ReadingBar';
+import { ProjectReturn } from '@/components/sea/ProjectReturn';
+import { useGallery } from '@/components/sea/viewerHistory';
+import { ShotLink, ShotViewer } from '@/components/sea/ShotViewer';
+import { ad, type AuroraNavigate } from '@/components/aurora/chrome';
 import { brineSpace } from '@/content/currentProjects';
 import { buildPath, buildProjectHref, PAGE_HEADING_ID, BRINESPACE_DOWNLOAD_HEADING_ID as downloadHeadingId } from '@/lib/routes';
 
@@ -7,15 +11,19 @@ const expeditionHeadingId = 'expedition-heading';
 const screenshotPath = '/brinespace-050';
 
 const gallery = [
-  { id: 'vessari', title: 'Vessari boarding', alt: 'A Vessari boarder inside the station beside BRINE’s core.' },
-  { id: 'recovery-console', title: 'Recovery Console', alt: 'The Windows 0.5.0 title screen with Continue Loop and a lit recovery chamber.' },
-  { id: 'studio', title: 'Room Layout Studio', alt: 'The Studio shows the layout of a crew habitat and a tray of furnishings.' },
+  { id: 'vessari', title: 'Vessari boarding', focus: { x: .345, y: .53 },
+    alt: 'A Vessari boarder inside the station beside BRINE’s core.' },
+  { id: 'recovery-console', title: 'Recovery Console', focus: { x: .714, y: .45 },
+    alt: 'The Windows 0.5.0 title screen with Continue Loop and a lit recovery chamber.' },
+  { id: 'studio', title: 'Room Layout Studio', focus: { x: .40, y: .47 },
+    alt: 'The Studio shows the layout of a crew habitat and a tray of furnishings.' },
 ] as const;
 
 const expedition = [
   {
     id: 'draft',
     title: 'Draft a room',
+    focus: { x: .41, y: .74 },
     alt: 'Three room cards below a small station built around its central core.',
     caption: 'Every hand gives you a different set of blueprints. Compare the cost and what each room produces, then rotate your choice to match an open doorway. A room you can afford now may be more useful than the one you were waiting for.',
     detail: 'The hand offers a Mining Drone Bay, a Hydroponics Bay, and a Current Turbine.'
@@ -23,6 +31,7 @@ const expedition = [
   {
     id: 'station',
     title: 'Keep the station running',
+    focus: { x: .41, y: .65 },
     alt: 'An expanded underwater station with room details open and resource gauges along the top.',
     caption: 'Expansion changes the balance of power, oxygen, water, and food. Recover crew, put drones to work, and look for rooms that support each other. The Desalination Unit, for example, gives you another way to make water if you can supply the power.',
     detail: 'The Solar Array card and inspector show how the room contributes power.'
@@ -30,36 +39,49 @@ const expedition = [
   {
     id: 'archive',
     title: 'Archive the expedition',
+    focus: { x: .35, y: .37 },
     alt: 'The Expedition Archived report showing Archived Data rewards and a link to upgrades.',
     caption: 'End an expedition to see what you earned. Archived Data carries forward, so you can unlock blueprints, crew, and companions before you draw your next hand.',
     detail: 'The report shows 21 Archived Data earned and the Parts Passage pattern stabilized.'
   },
 ] as const;
 
-export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate }) {
-  useEffect(() => {
-    const id = window.location.hash.slice(1);
-    if (id !== downloadHeadingId && id !== expeditionHeadingId) return;
-    const heading = document.getElementById(id);
-    heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView();
-  }, []);
+const screenshots = [
+  { ...brineSpace.image, title: 'Station view', focus: { x: .38, y: .52 }, thumbnail: `${screenshotPath}/overview-320w.webp` },
+  ...[...expedition, ...gallery].map(shot => ({
+    ...shot, src: `${screenshotPath}/${shot.id}.webp`, thumbnail: `${screenshotPath}/${shot.id}-640w.webp`,
+  })),
+];
+
+const sections = [
+  [downloadHeadingId, 'Before you download'],
+  ['brine-release-heading', 'Release notes'],
+  [expeditionHeadingId, 'Expedition guide'],
+  ['brine-gallery-heading', 'Gallery'],
+  ['brinespace-start-heading', 'Start a new loop'],
+  ['brinespace-feedback-heading', 'Feedback'],
+  ['brinespace-pipeline-heading', 'Tools'],
+] as const;
+
+export default function BrineSpace(_props: { onNavigate: AuroraNavigate }) {
+  const [view, setView] = useGallery(screenshots);
+
 
   return (
     <div className="ocean-theme brine-page">
-      <ADNav active="projects" onNavigate={onNavigate} />
+      <ReadingBar page="BrineSpace" sections={sections} />
       <header className="ocean-pageHero brine-hero">
         <div className="brine-wrap">
-          <a className="brine-back" href={buildProjectHref(brineSpace.id)}>
-            <span aria-hidden="true">← </span>Back to Projects
-          </a>
+          <div className="introline">
+            <h1 id={PAGE_HEADING_ID} tabIndex={-1}>BrineSpace</h1>
+            <ProjectReturn className="brine-back" />
+          </div>
           <div className="brine-hero-grid">
             <div>
               <p className="brine-kicker">Card-driven colony builder</p>
-              <h1 id={PAGE_HEADING_ID} tabIndex={-1}>BrineSpace</h1>
               <p className="brine-intro">{brineSpace.installIntro}</p>
               <div className="brine-actions">
-                <a href={brineSpace.url} data-project-click="play-brinespace" style={ad.btnPrimary}>
+                <a href={brineSpace.url} data-project-click="play-brinespace" className="press">
                   Download on itch.io <span aria-hidden="true">↗</span>
                 </a>
                 <div className="brine-jump-links">
@@ -69,16 +91,18 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
               </div>
             </div>
             <figure className="brine-hero-art">
-              <img
-                src={brineSpace.image.src}
-                srcSet={brineSpace.image.srcSet}
-                sizes="(max-width: 768px) calc(100vw - 40px), (max-width: 1180px) 52vw, 600px"
-                width={brineSpace.image.width}
-                height={brineSpace.image.height}
-                alt={brineSpace.image.alt}
-                fetchPriority="high"
-                decoding="async"
-              />
+              <ShotLink shot={screenshots[0]} open={() => setView(0)}>
+                <img
+                  src={brineSpace.image.src}
+                  srcSet={brineSpace.image.srcSet}
+                  sizes="(max-width: 768px) calc(100vw - 40px), (max-width: 1180px) 52vw, 600px"
+                  width={brineSpace.image.width}
+                  height={brineSpace.image.height}
+                  alt={brineSpace.image.alt}
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </ShotLink>
               <figcaption><span>Station view</span><span>Windows {brineSpace.windows.version}</span></figcaption>
             </figure>
           </div>
@@ -113,7 +137,7 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
             </div>
           </section>
           <section className="brine-release-notes" aria-labelledby="brine-release-heading">
-            <h2 id="brine-release-heading">What’s new in Windows {brineSpace.windows.version}</h2>
+            <h2 id="brine-release-heading" tabIndex={-1}>What’s new in Windows {brineSpace.windows.version}</h2>
             <ul>
               <li><strong>Vessari encounters.</strong> Power exterior floodlights to repel scouts. Defend the hull, respond to boarding, and contain infestations left after a breach.</li>
               <li><strong>Recovery Console.</strong> Continue Loop, the Codex, Meta Progression, and Room Layout Studio share the new title screen.</li>
@@ -136,16 +160,18 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
           <div className="brine-expedition">
             {expedition.map(({ id, title, alt, caption, detail }, index) => (
               <figure className="brine-step" key={id}>
-                <img
-                  src={`${screenshotPath}/${id}.webp`}
-                  srcSet={`${screenshotPath}/${id}-640w.webp 640w, ${screenshotPath}/${id}.webp 1200w`}
-                  sizes="auto, (max-width: 768px) calc(100vw - 40px), 65vw"
-                  width={1200}
-                  height={675}
-                  alt={alt}
-                  loading="lazy"
-                  decoding="async"
-                />
+                <ShotLink shot={screenshots[index + 1]} open={() => setView(index + 1)}>
+                  <img
+                    src={`${screenshotPath}/${id}.webp`}
+                    srcSet={`${screenshotPath}/${id}-640w.webp 640w, ${screenshotPath}/${id}.webp 1200w`}
+                    sizes="auto, (max-width: 768px) calc(100vw - 40px), 65vw"
+                    width={1200}
+                    height={675}
+                    alt={alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </ShotLink>
                 <figcaption>
                   <span className="brine-step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                   <h3>{title}</h3>
@@ -167,20 +193,22 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
         </section>
 
         <section className="brine-gallery" aria-labelledby="brine-gallery-heading">
-          <h2 id="brine-gallery-heading">More from Windows {brineSpace.windows.version}</h2>
+          <h2 id="brine-gallery-heading" tabIndex={-1}>More from Windows {brineSpace.windows.version}</h2>
           <div className="brine-gallery-grid">
-            {gallery.map(({ id, title, alt }) => (
+            {gallery.map(({ id, title, alt }, index) => (
               <figure key={id}>
-                <img
-                  src={`${screenshotPath}/${id}.webp`}
-                  srcSet={`${screenshotPath}/${id}-640w.webp 640w, ${screenshotPath}/${id}.webp 1200w`}
-                  sizes="auto, (max-width: 520px) calc(100vw - 40px), (max-width: 768px) 50vw, 32vw"
-                  width={1200}
-                  height={675}
-                  alt={alt}
-                  loading="lazy"
-                  decoding="async"
-                />
+                <ShotLink shot={screenshots[index + 1 + expedition.length]} open={() => setView(index + 1 + expedition.length)}>
+                  <img
+                    src={`${screenshotPath}/${id}.webp`}
+                    srcSet={`${screenshotPath}/${id}-640w.webp 640w, ${screenshotPath}/${id}.webp 1200w`}
+                    sizes="auto, (max-width: 520px) calc(100vw - 40px), (max-width: 768px) 50vw, 32vw"
+                    width={1200}
+                    height={675}
+                    alt={alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </ShotLink>
                 <figcaption>
                   <h3>{title}</h3>
                   <a
@@ -201,7 +229,7 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
         <div className="brine-notes">
           <section aria-labelledby="brinespace-start-heading">
             <p className="brine-kicker">First run</p>
-            <h2 id="brinespace-start-heading">Start a new loop</h2>
+            <h2 id="brinespace-start-heading" tabIndex={-1}>Start a new loop</h2>
             <ol>
               <li>Find the illustrated <strong>Tutorial Guide</strong> in Settings, either from the title screen or during a run.</li>
               <li>Choose <strong>New Loop</strong>. Check the room card’s cost and line up a door with the station. On Windows, use <kbd>R</kbd> to rotate the room or <kbd>Esc</kbd> to put the card down without placing it.</li>
@@ -210,9 +238,10 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
           </section>
           <section aria-labelledby="brinespace-feedback-heading">
             <p className="brine-kicker">Player feedback</p>
-            <h2 id="brinespace-feedback-heading">Help shape the next loop</h2>
+            <h2 id="brinespace-feedback-heading" tabIndex={-1}>Help shape the next loop</h2>
             <p>What did you build? Where did you get stuck? What broke?</p>
             <p>If you hit a bug, include your platform, the version and build ID from Credits / Build, and what happened just before it.</p>
+            <p><a href="/projects/brinespace/privacy.html" className="brine-text-link">What’s included in a bug report?</a></p>
             <div className="brine-feedback-action">
               <a href={`${brineSpace.url}#comments`} style={ad.btnGhost}>
                 Share feedback on itch.io <span aria-hidden="true">↗</span>
@@ -221,7 +250,7 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
           </section>
           <section className="brine-pipeline-note" aria-labelledby="brinespace-pipeline-heading">
             <p className="brine-kicker">From the lab</p>
-            <h2 id="brinespace-pipeline-heading">Tools built along the way</h2>
+            <h2 id="brinespace-pipeline-heading" tabIndex={-1}>Tools built along the way</h2>
             <p>The Shadewater Game Asset Pipeline grew out of making BrineSpace’s rooms and characters. It packages reusable tools for planning 2D assets, slicing animation strips, and checking room geometry.</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 20 }}>
               <a href={buildPath('brinespace-asset-case')} className="brine-text-link">
@@ -234,7 +263,8 @@ export default function BrineSpace({ onNavigate }: { onNavigate: AuroraNavigate 
           </section>
         </div>
       </article>
-      <ADFooter />
+      <MoreFromLab page="brinespace" />
+      <ShotViewer shots={screenshots} index={view} select={setView} />
     </div>
   );
 }

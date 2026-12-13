@@ -1,21 +1,28 @@
-import { tools, type Tool } from '@/content/tools';
-import { AuroraPage, MONO, TG_DIM, pp } from '@/components/aurora/chrome';
-import type { AuroraNavigate } from '@/components/aurora/chrome';
+import { buildPath } from '@/lib/routes';
+import './Toolkit.css';
+import { tools } from '@/content/tools';
+import { AuroraPage, type AuroraNavigate } from '@/components/aurora/chrome';
 
-interface ToolkitProps {
-  onNavigate: AuroraNavigate;
-}
+const examples = [
+  {
+    route: 'webp-example', title: 'Compare WebP sizes', type: 'Images',
+    mark: <><path d="M4 28V6h30v4M9 33V11h30v4"/><rect x="14" y="16" width="30" height="22" rx="2"/>
+      <path d="m15 34 9-9 7 7 5-5 7 7"/><circle cx="35" cy="22" r="2.5"/></>,
+  },
+  {
+    route: 'brinespace-asset-case', title: 'Build a BrineSpace room', type: 'Game art',
+    mark: <><path d="m24 3 19 10v19L24 42 5 32V13Z"/><path d="m5 13 19 10 19-10M24 23v19M15 8l19 10M15 18 34 8"/>
+      <path d="M10 34V23l8 4v11M30 26l8-4v6l-8 4Z"/></>,
+  },
+  {
+    route: 'seo-audit-example', title: 'Check crawler access', type: 'SEO audit',
+    mark: <><path d="M21 36H5V5h31v10M5 13h31M10 9h1m4 0h1m4 0h1M10 19h9m-9 6h5"/>
+      <circle cx="29" cy="27" r="10"/><path d="m36 34 7 7M25 27l3 3 5-6"/></>,
+  },
+] as const;
 
-const ACCENTS: Record<Tool['category'], string> = {
-  'Video & motion': '320 70% 68%',
-  Image: '184 85% 58%',
-  'Agents & code': '186 90% 60%',
-  'Build & ship': '150 60% 58%',
-};
-
-export default function Toolkit({ onNavigate }: ToolkitProps) {
-  // Render only the categories in use, so an empty group never appears.
-  const categories = Array.from(new Set(tools.map((t) => t.category)));
+export default function Toolkit({ onNavigate }: { onNavigate: AuroraNavigate }) {
+  const categories = Array.from(new Set(tools.map((tool) => tool.category)));
 
   return (
     <AuroraPage
@@ -25,126 +32,40 @@ export default function Toolkit({ onNavigate }: ToolkitProps) {
       sectionLabel="Toolkit"
       eyebrow="WHAT WE ACTUALLY USE"
       title="The toolkit."
-      lede="Third-party tools we use for code, design, and production, with examples of where they fit and what to watch for."
+      lede="Examples from our projects and the tools we use to build them."
     >
-      <section style={pp.section}>
-        <style>{`
-          @media (max-width: 760px) { .toolkit-grid { grid-template-columns: 1fr !important; } }
-        `}</style>
-
-        {categories.map((cat) => {
-          const accent = ACCENTS[cat];
-          return (
-            <div key={cat} style={{ marginBottom: 34 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  marginBottom: 14,
-                }}
-              >
-                <h2
-                  style={{
-                    fontFamily: MONO,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    letterSpacing: '0.15em',
-                    color: `hsl(${accent})`,
-                  }}
-                >
-                  {cat.toUpperCase()}
-                </h2>
-                <span
-                  style={{
-                    flex: 1,
-                    height: 1,
-                    background: 'var(--ocean-border)',
-                  }}
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--ad-grid-gap)' }} className="toolkit-grid">
-                {tools
-                  .filter((t) => t.category === cat)
-                  .map((t) => (
-                    <article
-                      key={t.id}
-                      style={{
-                        ...pp.projectCard,
-                        border: 'var(--ad-card-border)',
-                      }}
-                    >
-                      <h3 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#fff' }}>
-                        {t.name}
-                      </h3>
-                      <p
-                        style={{
-                          margin: '10px 0 0',
-                          color: 'var(--ad-copy)',
-                          fontSize: 15,
-                          lineHeight: 1.6,
-                        }}
-                      >
-                        {t.use}
-                      </p>
-                      {t.caveat ? (
-                        <p
-                          style={{
-                            margin: '12px 0 0',
-                            paddingTop: 12,
-                            borderTop: '1px solid hsl(36 50% 40% / 0.28)',
-                            color: 'hsl(36 45% 76%)',
-                            fontSize: 13.5,
-                            lineHeight: 1.55,
-                          }}
-                        >
-                          <span style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: '0.2em' }}>
-                            CAVEAT{' '}
-                          </span>
-                          {t.caveat}
-                        </p>
-                      ) : null}
-                      <a
-                        href={t.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                          marginTop: 'auto',
-                          paddingTop: 16,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          marginLeft: 'auto',
-                          color: `hsl(${accent})`,
-                          fontWeight: 600,
-                          fontSize: 14,
-                          textDecoration: 'none',
-                        }}
-                      >
-                        Visit <span style={{ marginLeft: 4 }}>{'↗'}</span>
-                      </a>
-                    </article>
-                  ))}
-              </div>
-            </div>
-          );
-        })}
-
-        <p
-          style={{
-            fontFamily: MONO,
-            fontSize: 12,
-            letterSpacing: '0.1em',
-            color: TG_DIM,
-            lineHeight: 1.7,
-            margin: '8px 0 0',
-            maxWidth: 720,
-          }}
-        >
-          No affiliate links, no sponsorships. If a tool stops being used it comes off this
-          list rather than staying here for the traffic.
-        </p>
-      </section>
+      <nav aria-label="Studio examples" className="studio-examples">
+        {examples.map(({route, title, type, mark}) => (
+          <a key={route} href={buildPath(route)}>
+            <svg viewBox="0 0 48 46" width="48" height="46" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{mark}</svg>
+            <span><small>{type}</small>{title}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        ))}
+      </nav>
+      <h2 className="studio-tools-title">Third-party tools</h2>
+      <div className="toolsheet">
+        {categories.map((category) => (
+          <section key={category}>
+            <h3 className="tool-category">{category}</h3>
+            {tools.filter((tool) => tool.category === category).map((tool) => (
+              <article key={tool.id}>
+                <h4>
+                  <a href={tool.url} target="_blank" rel="noopener noreferrer">
+                    {tool.name} <span aria-hidden="true">↗</span>
+                  </a>
+                </h4>
+                <p>{tool.use}</p>
+                {tool.caveat && <p><strong>Caveat</strong> {tool.caveat}</p>}
+              </article>
+            ))}
+          </section>
+        ))}
+      </div>
+      <p className="tools-note">
+        We use these tools in the studio. There are no affiliate links or sponsorships.
+      </p>
     </AuroraPage>
   );
 }

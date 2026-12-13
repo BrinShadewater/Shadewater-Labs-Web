@@ -19,10 +19,28 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
 const ORIGIN = 'https://shadewaterlabs.com';
-const ROUTES = ['projects', 'projects/brinespace/asset-pipeline', 'projects/webp-example', 'projects/seo-audit-example', 'websites', 'toolkit', 'research', 'about'];
+const ROUTES = ['projects', 'projects/brinespace', 'projects/brinespace/asset-pipeline', 'projects/futureproof', 'projects/webp-example', 'projects/seo-audit-example', 'websites', 'toolkit', 'research', 'about'];
+
+test('deployment routes serve the matching rendered HTML before JavaScript starts', async () => {
+  const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const destinations = new Map(config.rewrites.map(({ source, destination }) => [source, destination]));
+  assert.equal(destinations.get('/'), '/index.html');
+  for (const path of ROUTES) assert.equal(destinations.get('/' + path), '/' + path + '/index.html');
+});
 
 const shell = (route) => new URL(`../dist/${route}/index.html`, import.meta.url);
 const homeShell = new URL('../dist/index.html', import.meta.url);
+
+test('the public bio and text guide use the approved role without a phone number', async () => {
+  for (const source of [shell('about'), new URL('../dist/llms-full.txt', import.meta.url)]) {
+    const text = await readFile(source, 'utf8');
+    assert.match(text, /\bAssistant Director\b/);
+    assert.doesNotMatch(text, /\b(?:first|1st)\s+assistant director\b/i);
+    assert.doesNotMatch(text, /(?:href=["'](?:tel|sms):|["']telephone["']\s*:)/i);
+    const visible = text.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ');
+    assert.doesNotMatch(visible, /(?:^|[^\d])(?:\+?1[ .-]?)?\(?[2-9]\d{2}\)?[ .-]*[2-9]\d{2}[ .-]*\d{4}\b/);
+  }
+});
 
 const attr = (html, pattern) => {
   const m = html.match(pattern);

@@ -65,14 +65,35 @@ function pageHead(shell: string, page: string) {
 function prerenderShells(): Plugin {
   let outDir = 'dist'
   let building = false
+  // The preview renderer resolves imported images to /src URLs. Match those
+  // to the same content-hashed files the browser build actually shipped.
+  const assetUrls = new Map<string, string>()
   return {
     name: 'labs-prerender-shells',
     configResolved(config) { outDir = config.build.outDir; building = config.command === 'build' },
     transformIndexHtml(html) { return pageHead(html, 'labs') },
+    generateBundle(_, bundle) {
+      assetUrls.clear()
+      for (const file of Object.values(bundle)) {
+        if (file.type !== 'asset') continue
+        for (const original of file.originalFileNames) {
+          const name = path.relative(import.meta.dirname, path.resolve(import.meta.dirname, original))
+          assetUrls.set('/' + name.split(path.sep).join('/'), '/' + file.fileName)
+        }
+      }
+    },
     async closeBundle() {
       if (!building) return
       const root = path.resolve(import.meta.dirname, outDir)
       const shell = readFileSync(path.join(root, 'index.html'), 'utf8')
+      const resolveImages = (markup: string, page: string) => markup.replace(/\b(src|href)="(\/src\/[^"]+)"/g, (_, attribute: string, src: string) => {
+        const url = assetUrls.get(src)
+        if (!url) throw new Error(`Missing built image for ${src} on ${page}`)
+        return `${attribute}="${escapeAttr(url)}"`
+      })
+      // The error page stays standalone, including for visits without JavaScript.
+      const errorPage = path.join(root, '404.html')
+      writeFileSync(errorPage, resolveImages(readFileSync(errorPage, 'utf8'), '/404.html'))
       // An isolated Vite module runner transforms TSX and resolves the site's alias.
       // It never listens on a network port and always closes on render failure.
       const renderer = await createServer({
@@ -89,7 +110,9 @@ function prerenderShells(): Plugin {
         for (const target of targets) {
           let html = pageHead(shell, target.page)
           if (!html.includes('<!--route-body-->')) throw new Error('Missing route body marker')
-          html = html.replace('<!--route-body-->', () => renderRoute(target.page))
+          const body: string = renderRoute(target.page)
+          const resolved = resolveImages(body, target.path)
+          html = html.replace('<!--route-body-->', () => resolved)
           const dir = path.join(root, target.path.replace(/^\//, ''))
           mkdirSync(dir, { recursive: true })
           writeFileSync(path.join(dir, 'index.html'), html)
@@ -100,7 +123,46 @@ function prerenderShells(): Plugin {
   }
 }
 
+// Vite otherwise falls back to the homepage for extensionless URLs, hiding
+// the actual prerendered pages and replacing the 404 with a successful response.
+function staticPreview(): Plugin {
+  return {
+    name: 'labs-static-preview',
+    config(_, { isPreview }) {
+      if (isPreview) return { appType: 'mpa' }
+    },
+    configurePreviewServer({ config, middlewares }) {
+      const routes = JSON.parse(readFileSync(path.join(config.root, 'vercel.json'), 'utf8'))
+      const pages = new Map<string, string>()
+      for (const { source, destination } of routes.rewrites) {
+        if (!source.includes(':') && destination.endsWith('.html')) pages.set(source, destination)
+      }
+      const missing = readFileSync(path.resolve(config.root, config.build.outDir, '404.html'))
+      middlewares.use((req, _res, next) => {
+        if (req.url && (req.method === 'GET' || req.method === 'HEAD')) {
+          const [pathname] = req.url.split('?', 1)
+          const target = pages.get(pathname)
+          if (target) req.url = target + req.url.slice(pathname.length)
+        }
+        next()
+      })
+      // This hook runs after Vite has had a chance to serve real files.
+      return () => {
+        middlewares.use((req, res, next) => {
+          if (!req.headers.accept?.includes('text/html') ||
+              (req.method !== 'GET' && req.method !== 'HEAD')) return next()
+          res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' })
+          res.end(req.method === 'HEAD' ? undefined : missing)
+        })
+      }
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), prerenderShells()],
+  // Every static route uses the entry HTML. Include the page styles there so
+  // the prerendered fallback also works before or without the lazy JS chunks.
+  build: { cssCodeSplit: false },
+  plugins: [react(), prerenderShells(), staticPreview()],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
 })

@@ -1,0 +1,98 @@
+html:has(.reading-guide) { scroll-padding-top: 0; }
+.D .sheet .ocean-theme:has(.reading-guide) :is([id], section, a, button):not(.reading-strip *) {
+  scroll-margin-top: 97px;
+}
+.D .mast#top { scroll-margin-top: 100px; }
+.D .mast#top:focus { outline: none; }
+.reading-guide {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  height: 0;
+}
+.reading-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  background: var(--well);
+  color: var(--print);
+  border: 1px solid var(--edge);
+  border-radius: 0 0 7px 7px;
+  padding: 4px 5px 5px;
+  box-shadow: 0 2px var(--ink), 0 6px 18px #00152136;
+}
+.reading-strip::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  background: var(--print);
+  transform-origin: left;
+  transform: scaleX(var(--read, 0));
+}
+.D .reading-strip :is(button,a) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  min-height: 44px;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+  font: 600 16px/1.2 var(--grotesk);
+}
+.reading-strip button { min-width: 0; flex: 1; text-align: left; }
+.reading-strip button span {
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font: 13px var(--mono);
+  padding-right: 14px;
+  border-right: 1px solid var(--edge);
+}
+.reading-strip strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.reading-strip svg { flex: none; }
+.reading-strip [aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.D .reading-strip > a {
+  margin-left: 5px;
+  white-space: nowrap;
+  border-left: 1px solid var(--edge);
+  border-radius: 0;
+}
+.D .reading-strip :is(button,a):hover { background: var(--shade); }
+.reading-strip nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: min(100%, 370px);
+  padding: 5px;
+  border-radius: 7px;
+  border: 1px solid var(--edge);
+  background: var(--well);
+  box-shadow: 0 3px var(--ink), 0 10px 26px #041d2866;
+  max-height: calc(100dvh - 84px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.D .reading-strip nav a { justify-content: space-between; font-weight: 500; }
+.D .reading-strip nav a[aria-current] { background: var(--selected); color: var(--selected-text); box-shadow: inset 3px 0 var(--print); font-weight: 700; }
+.reading-strip nav a[aria-current]::after { content: '✓'; }
+.sheet .ocean-theme :is(section,h2)[tabindex="-1"]:focus { outline: none; }
+.sheet .ocean-theme :is(h2[tabindex="-1"]:focus-visible, section[tabindex="-1"]:focus-visible h2) {
+  box-shadow: -3px 0 var(--print);
+  padding-left: 9px;
+}
+.sheet .ad-reading :is(li,dd) { font-family: Arial, sans-serif; }
+.sheet .paper-resources { display: flex; flex-wrap: wrap; column-gap: 18px; }
+.sheet .paper-resources a, .sheet .ad-reading section > a[href*=".pdf#page="] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 620px) {
+  .reading-strip button span { display: none; }
+  .D .reading-strip :is(button,a) { font-size: 15px; gap: 9px; padding: 0 8px; }
+  .reading-strip button svg:last-child { margin-left: auto; }
+}

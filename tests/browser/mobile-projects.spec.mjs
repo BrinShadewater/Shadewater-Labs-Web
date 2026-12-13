@@ -6,7 +6,8 @@ test('mobile keyboard shortcut opens the tools and restores the Games filter', a
   await expect(page.locator('[data-prerender-route]')).toHaveCount(0);
 
   const shortcut = page.getByRole('link', { name: /Browse open-source tools/ });
-  await page.getByRole('link', { name: 'Play BrineSpace', exact: true }).focus();
+  await page.locator('.site-guide summary').press('Enter');
+  await page.getByRole('link', { name: 'Current projects', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(shortcut).toBeFocused();
   await page.keyboard.press('Enter');

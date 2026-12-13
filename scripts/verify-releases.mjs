@@ -11,7 +11,11 @@ assert.ok(expected.length, 'Could not identify tool repositories in openSource.t
 
 // Inspect the HTML a visitor gets before JavaScript, one tool card at a time.
 export function readCatalogue(html) {
-  const cards = html.match(/<article\b[^>]*class="pp-releaseCard"[^>]*>[\s\S]*?<\/article>/g) ?? [];
+  const articles = html.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) ?? [];
+  const cards = articles.filter(article => {
+    const classes = /^<article\b[^>]*\sclass="([^"]*)"/.exec(article)?.[1];
+    return classes?.split(/\s+/).includes('pp-releaseCard');
+  });
   assert.ok(cards.length, 'No tool cards in the published catalogue');
   const seen = new Set();
   const tools = cards.map(card => {

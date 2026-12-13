@@ -1,10 +1,16 @@
-:root { color-scheme: dark; font: 16px/1.72 system-ui, sans-serif; color: #ccd9df; background: #08131d; }
-body { margin: 0; }
-main { box-sizing: border-box; max-width: 46rem; margin: auto; padding: clamp(1.25rem, 5vw, 3.5rem); }
-header { border-block-end: 1px solid #284451; padding-block-end: 1.5rem; }
-header p { margin-block: 1.75rem .3rem; color: #8ecbd1; font: 600 .8rem/1.5 ui-monospace, monospace; letter-spacing: .08em; }
-h1 { font: 650 clamp(2rem, 6vw, 3rem)/1.1 system-ui, sans-serif; letter-spacing: -.035em; color: #f5fbfc; margin: 0; }
-a { color: #a5e4e7; overflow-wrap: anywhere; text-underline-offset: .18em; }
-a:focus-visible { outline: 2px solid #a5e4e7; outline-offset: 4px; }
-p { margin-block: 1rem; }
-nav { border-block: 1px solid #284451; padding-block: 1rem; margin-block-start: 2rem; }
+:root{color-scheme:dark;font:16px/1.72 system-ui,sans-serif;color:#d2e4e1;background:#0a1c2d}
+body{margin:0;padding:clamp(.7rem,4vw,3rem);background:linear-gradient(155deg,#25627b,#0b2438 40%,#091727);min-height:100vh;box-sizing:border-box}
+body:before{content:'';position:fixed;inset:0;background:url('/sea/still.jpg') center top/cover;z-index:0}
+main{position:relative;box-sizing:border-box;max-width:49rem;margin:auto;padding:clamp(1.25rem,5vw,3.5rem);border-radius:18px;background:linear-gradient(125deg,#30424a,#192d33 48%,#13252b);box-shadow:inset 1px 2px 2px #99adbc,inset -2px -2px 2px #02070c,0 9px #131c24,0 12px #080c14,0 30px 60px #02081999}
+header{border-block-end:1px solid #819c98;padding-block-end:1.5rem}
+header>a{color:#f1f6f4;font-size:1.5rem;letter-spacing:-.055em;text-decoration:none;font-weight:700}
+header>a:before{content:'← ';color:#a0c2c9}
+header p{margin-block:1.75rem .3rem;color:#b9d0d6;font:600 .8rem/1.5 ui-monospace,monospace;letter-spacing:.08em}
+h1{font:700 clamp(2rem,6vw,3rem)/1.1 system-ui,sans-serif;letter-spacing:-.05em;color:#a0c2c9;margin:0}
+a{color:#b6d8e1;overflow-wrap:anywhere;text-underline-offset:.18em}
+a:focus-visible{outline:2px solid #85cade;outline-offset:4px}
+p{margin-block:1rem}
+header>a,nav>a{display:inline-flex;align-items:center;min-height:44px}
+header>a:before{margin-inline-end:.28em}
+nav{border-block:1px solid #658581;padding-block:.5rem;margin-block-start:2rem}
+@media print{body:before{display:none}main{box-shadow:none}*{color:#111!important;background:white!important}}
