@@ -297,6 +297,7 @@ export default function BrineSpace(_props: { onNavigate: AuroraNavigate }) {
           <section className="brine-pipeline-note" aria-labelledby="brinespace-pipeline-heading">
             <p className="brine-kicker">From the lab</p>
             <h2 id="brinespace-pipeline-heading" tabIndex={-1}>Tools built along the way</h2>
+            <p>BrineSpace is an AI-assisted game. Alex directs the project and uses AI tools in almost every part of making it, including code, art, and audio.</p>
             <p>The Shadewater Game Asset Pipeline grew out of making BrineSpace’s rooms and characters. It packages reusable tools for planning 2D assets, slicing animation strips, and checking room geometry.</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 20 }}>
               <a href={buildPath('brinespace-asset-case')} className="brine-text-link">
